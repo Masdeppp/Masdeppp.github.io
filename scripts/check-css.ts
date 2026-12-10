@@ -40,6 +40,7 @@ const EXTERNAL = new Set([
   "--tirai",      // warna dasar kartu untuk tirai, di-set flight.ts
   "--ks",         // skala kartu di kipas footer, di-set pada .kipas
   "--r",          // kemiringan tiap kartu di kipas, site-chrome.tsx
+  "--i",          // urutan huruf logo "deva", brand.tsx
 ]);
 
 const tokensCss = fs.readFileSync(path.join(DIR, "tokens.css"), "utf8");

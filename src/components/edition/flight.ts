@@ -216,6 +216,95 @@ export function pendingReturn(): string | null {
   }
 }
 
+/**
+ * Menu → halaman lain: tirai saja, tanpa kartu. Tirai naik menutup layar,
+ * router pindah, lalu tirai pergi begitu alamat sudah berganti dan halaman
+ * baru tergambar (paling lama 4 detik, untuk koneksi lambat). `tint` = warna
+ * #rrggbb tirai; tanpa tint tirainya hitam malam.
+ * Mengembalikan false kalau animasi tidak dijalankan (biarkan tautan biasa).
+ */
+export function turn(href: string, router: Router, tint?: string) {
+  if (active || reducedMotion()) return false;
+  // Tautan ke halaman yang sedang dibuka: tidak ada yang perlu ditutupi.
+  if (new URL(href, location.href).pathname === location.pathname) return false;
+  const l = layer();
+  if (!l) return false;
+  active = true;
+  const { root, wrap } = curtain(tint);
+  l.append(root);
+  const opts = { duration: CURTAIN, easing: EXPO_IN_OUT, fill: "forwards" as const };
+  const from = location.pathname;
+  const arrived = () =>
+    new Promise<void>((res) => {
+      const t0 = performance.now();
+      const tick = () => {
+        if (location.pathname !== from || performance.now() - t0 > 4000) {
+          requestAnimationFrame(() => requestAnimationFrame(() => res()));
+        } else window.setTimeout(tick, 40);
+      };
+      tick();
+    });
+  wrap
+    .animate([{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }], opts)
+    .finished.then(() => {
+      router.push(href);
+      return arrived();
+    })
+    .then(() => wrap.animate([{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], opts).finished)
+    .finally(() => {
+      root.remove();
+      active = false;
+      window.dispatchEvent(new Event(SETTLED));
+    });
+  return true;
+}
+
+let glideRaf = 0;
+
+/**
+ * Gulir halus ke sebuah elemen (atau angka Y) di halaman yang sama, dengan
+ * kurva yang sama seperti tirai. Lamanya ikut jarak (0,7–1,4 detik). Roda
+ * mouse, sentuhan, atau tombol panah membatalkannya supaya pengguna tidak
+ * merasa "ditarik".
+ */
+export function glideTo(target: HTMLElement | number) {
+  const y0 = window.scrollY;
+  const y1 = Math.max(
+    0,
+    Math.min(
+      typeof target === "number" ? target : target.getBoundingClientRect().top + y0,
+      document.documentElement.scrollHeight - window.innerHeight
+    )
+  );
+  cancelAnimationFrame(glideRaf);
+  if (reducedMotion() || Math.abs(y1 - y0) < 2) {
+    window.scrollTo({ top: y1, behavior: "instant" });
+    return;
+  }
+  const dur = Math.min(1400, Math.max(700, Math.abs(y1 - y0) * 0.35));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const stop = () => {
+    cancelAnimationFrame(glideRaf);
+    off();
+  };
+  const off = () => {
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - t0) / dur);
+    window.scrollTo({ top: y0 + (y1 - y0) * ease(t), behavior: "instant" });
+    if (t < 1) glideRaf = requestAnimationFrame(step);
+    else off();
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+
 /** Klik biasa (bukan ctrl/cmd/tengah) yang boleh diambil alih animasi. */
 export function plainClick(e: MouseEvent) {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;

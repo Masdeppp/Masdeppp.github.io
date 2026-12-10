@@ -39,7 +39,7 @@ export default function Home() {
 
       <Statement text={p.bio.short} stats={getHeadlineStats()} />
 
-      <section className="koleksi" id="collection" aria-label="Project collection">
+      <section className="koleksi" aria-label="Project collection">
         <div className="koleksi__intro">
           {tape && <Pita group={tape} />}
           <p className="koleksi__lede">

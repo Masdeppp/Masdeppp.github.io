@@ -1,8 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { reducedMotion } from "./flight";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { glideTo, plainClick, reducedMotion, turn } from "./flight";
+import { Brand } from "./brand";
+
+/** Token warna tiap peran; tirai menu memakai warna peran yang sedang tampil. */
+const ROLE_TINT = ["--lime", "--pink", "--blue", "--orange"];
 
 /**
  * HERO — sampul halaman depan.
@@ -49,7 +54,23 @@ export function Hero({
   cards: number;
 }) {
   const [role, setRole] = useState(0);
+  const router = useRouter();
   const wrap = useRef<HTMLElement>(null);
+
+  // Menu: tautan di halaman yang sama digulir halus; pindah halaman lewat
+  // tirai berwarna peran yang sedang tampil (bukan langsung "berkedip").
+  const glide = (e: MouseEvent<HTMLAnchorElement>, to: () => HTMLElement | number | null) => {
+    if (!plainClick(e.nativeEvent)) return;
+    const t = to();
+    if (t === null) return;
+    e.preventDefault();
+    glideTo(t);
+  };
+  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!plainClick(e.nativeEvent)) return;
+    const tint = getComputedStyle(document.documentElement).getPropertyValue(ROLE_TINT[role]).trim();
+    if (turn(href, router, tint)) e.preventDefault();
+  };
   const stage = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(0);
 
@@ -103,18 +124,18 @@ export function Hero({
     <section className="hero-e" ref={wrap} aria-label="Intro">
       <div className="hero-e__stage" ref={stage} data-role={role}>
         <nav className="hero-e__nav" aria-label="Main navigation">
-          <a className="hero-e__logo" href="#main" aria-label={`${first}, back to top`}>
-            {first.toLowerCase()}
+          <a className="hero-e__logo" href="#main" aria-label={`${first}, back to top`} onClick={(e) => glide(e, () => 0)}>
+            <Brand name={first} />
           </a>
           <div className="hero-e__links">
-            <a href="#collection">
+            <a href="#collection" onClick={(e) => glide(e, () => document.getElementById("collection"))}>
               <Roll>Collection</Roll>
               <sup aria-label={`${cards} cards`}>{cards}</sup>
             </a>
-            <Link href="/journey/">
+            <Link href="/journey/" onClick={(e) => go(e, "/journey/")}>
               <Roll>Journey</Roll>
             </Link>
-            <Link href="/achievements/">
+            <Link href="/achievements/" onClick={(e) => go(e, "/achievements/")}>
               <Roll>Achievements</Roll>
             </Link>
             <a className="hero-e__talk" href={`mailto:${email}`}>

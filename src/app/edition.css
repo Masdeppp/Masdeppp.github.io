@@ -17,6 +17,39 @@ body { background: var(--paper); color: var(--ink); }
 .roll > span::after { content: attr(data-t); display: block; }
 a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transform: translateY(-1.15em); }
 
+/* LOGO (brand.tsx): saat kursor mendekat, huruf "deva" terguling ke atas
+   satu per satu, lalu logo kartu berbalik masuk di tempatnya. Saat kursor
+   pergi urutannya terbalik: logo keluar dulu, baru hurufnya turun lagi. */
+.brand { position: relative; display: inline-flex; vertical-align: top; }
+.brand__word { display: inline-flex; }
+.brand__word > span {
+  display: inline-block;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--i) * 45ms + 120ms),
+    opacity 0.3s ease calc(var(--i) * 45ms + 160ms);
+}
+.brand__mark {
+  position: absolute;
+  left: -0.12em;
+  top: 50%;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: -0.55em;
+  opacity: 0;
+  transform: perspective(320px) rotateY(-110deg) scale(0.6);
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s ease;
+  pointer-events: none;
+}
+a:hover > .brand .brand__word > span, a:focus-visible > .brand .brand__word > span {
+  transform: translateY(-0.9em);
+  opacity: 0;
+  transition-delay: calc(var(--i) * 45ms), calc(var(--i) * 45ms + 60ms);
+}
+a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
+  opacity: 1;
+  transform: perspective(320px) rotateY(0deg) scale(1);
+  transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) 0.16s, opacity 0.2s ease 0.16s;
+}
+
 .btn-e {
   display: inline-flex;
   align-items: center;
@@ -277,6 +310,8 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 }
 .koleksi__lede { margin-top: 14px; max-width: 30em; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
 
+/* Tujuan menu "Collection" (collection.tsx): tepat di atas bilah judul. */
+.koleksi__anchor { display: block; height: 0; }
 .koleksi__bar {
   position: sticky;
   top: 0;
@@ -838,4 +873,7 @@ body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
   .hero-e__big, .hero-e__rot, .hero-e__portrait { transform: none; }
   .hero-e__portrait img { transform: none; transition: none; }
   .koleksi__slot { --py: 0px; }
+  /* Logo tetap berganti, tapi cukup memudar tanpa bergerak. */
+  .brand__word > span, .brand__mark,
+  a:hover > .brand .brand__word > span, a:hover > .brand .brand__mark { transform: none; transition: opacity 0.2s ease; }
 }

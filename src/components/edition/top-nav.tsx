@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import { Roll } from "./hero";
+import { Brand } from "./brand";
+import { plainClick, turn } from "./flight";
 
 /**
  * Menu atas untuk halaman biasa (Semua kartu, Prestasi, 404): logo di
@@ -12,21 +15,28 @@ import { Roll } from "./hero";
  */
 export function TopNav({ first, email }: { first: string; email: string }) {
   const path = usePathname();
+  const router = useRouter();
   if (path === "/") return null;
+
+  // Pindah halaman lewat tirai hitam, bukan langsung berganti.
+  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!plainClick(e.nativeEvent)) return;
+    if (turn(href, router)) e.preventDefault();
+  };
 
   return (
     <nav className="topnav" aria-label="Navigation">
-      <Link href="/" className="topnav__logo">
-        {first.toLowerCase()}
+      <Link href="/" className="topnav__logo" onClick={(e) => go(e, "/")}>
+        <Brand name={first} />
       </Link>
       <div className="topnav__links">
-        <Link href="/#collection">
+        <Link href="/#collection" onClick={(e) => go(e, "/#collection")}>
           <Roll>Collection</Roll>
         </Link>
-        <Link href="/journey/">
+        <Link href="/journey/" onClick={(e) => go(e, "/journey/")}>
           <Roll>Journey</Roll>
         </Link>
-        <Link href="/achievements/">
+        <Link href="/achievements/" onClick={(e) => go(e, "/achievements/")}>
           <Roll>Achievements</Roll>
         </Link>
         <a className="topnav__talk" href={`mailto:${email}`}>

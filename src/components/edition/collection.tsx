@@ -190,6 +190,10 @@ export function Collection({
 
   return (
     <>
+      {/* Tujuan menu "Collection": tepat di atas bilah judul, jadi setelah
+          digulir bilahnya di puncak layar dan kartu pertama langsung
+          terlihat. Penanda biasa (bukan bilahnya) karena bilah itu sticky. */}
+      <span id="collection" className="koleksi__anchor" aria-hidden="true" />
       <div className="koleksi__bar">
         <p className="koleksi__title">
           Collection<em>model cards</em>
