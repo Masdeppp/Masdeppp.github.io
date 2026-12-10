@@ -261,14 +261,14 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 .koleksi { background: var(--paper); color: var(--ink); padding-bottom: 12vh; overflow-x: clip; }
 /* Pergantian hitam → abu terjadi di sini, bukan dengan garis tegas. */
 .koleksi__intro {
-  min-height: 76vh;
+  min-height: 88vh;
   padding: 0 var(--gutter) 6vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: linear-gradient(180deg, var(--night) 0%, var(--paper) 46%);
+  background: linear-gradient(180deg, var(--night) 0%, var(--paper) 78%);
 }
-.koleksi__lede { margin-top: 32px; max-width: 30em; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.koleksi__lede { margin-top: 14px; max-width: 30em; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
 
 .koleksi__bar {
   position: sticky;
@@ -325,8 +325,9 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   .koleksi__title { font-size: 1.8rem; }
   .koleksi__title em { display: none; }
   .koleksi__meter { width: 60px; }
+  /* Setelah kartu emas terbuka, teksnya lebih panjang; meteran tidak muat. */
+  .koleksi__count.is-gold .koleksi__meter { display: none; }
   .koleksi__stage { --sw: min(80vw, 58svh); padding-top: 8vh; }
-  .koleksi__intro { min-height: 62vh; }
   .koleksi__slot { margin-left: calc(50% - var(--sw) / 2); }
   .koleksi__slot + .koleksi__slot { margin-top: 56px; }
   .koleksi__slot.koleksi__slot--gold { margin-top: 96px; }
@@ -697,13 +698,14 @@ body:has(.proj) .ajak { display: none; }
    SETELAH KOLEKSI
    ============================================================ */
 
-/* ---------- Pita: tulisan raksasa yang bergeser ke samping ----------
-   Satu model untuk ketiga pita (pembuka koleksi, latar kartu, Toolbox):
-   lurus, tanpa pita berwarna, tanpa label, tinta di atas latar terang. */
-.toolbox { padding: 2vh 0 6vh; background: var(--paper); color: var(--ink); overflow: hidden; }
+/* ---------- Pita: teks yang bergeser ke samping ----------
+   Pembuka koleksi dan Toolbox memakai model yang sama: pita hitam lurus
+   selebar layar. Pita di belakang kartu koleksi (latar) punya modelnya
+   sendiri. */
+.toolbox { padding: 12vh 0 14vh; background: var(--paper); color: var(--ink); overflow: hidden; }
 .pita { position: relative; }
-.pita + .pita { margin-top: 2vh; }
-.pita__track { display: flex; width: max-content; animation: pita var(--pita-dur, 60s) linear infinite; }
+.pita + .pita { margin-top: 56px; }
+.pita__track { display: flex; width: max-content; animation: pita var(--pita-dur, 40s) linear infinite; }
 .pita--balik .pita__track { animation-direction: reverse; }
 .pita__set { display: flex; flex-shrink: 0; }
 .pita__item {
@@ -711,19 +713,28 @@ body:has(.proj) .ajak { display: none; }
   align-items: flex-start;
   padding-right: 0.5em;
   font-family: var(--font-display);
-  font-size: clamp(9rem, 21vw, 19rem);
-  line-height: 0.8;
-  letter-spacing: -0.03em;
+  font-size: clamp(3.4rem, 8vw, 7.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  color: var(--ink);
 }
 /* Bintang pemisah antar alat. */
-.pita__item::after { content: "✦"; margin-left: 0.4em; font-family: var(--font-body); font-size: 0.32em; line-height: 2.2; color: var(--ink); }
+.pita__item::after { content: "✦"; margin-left: 0.5em; font-family: var(--font-body); font-size: 0.32em; line-height: 2.6; color: var(--lime); }
+.pita--balik .pita__item::after { color: var(--pink); }
 @keyframes pita { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* Pembuka koleksi: pita duduk di bagian bawah gradasi yang sudah terang,
-   tepat di atas kalimat pembuka. */
-.koleksi__intro > .pita { margin: auto calc(-1 * var(--gutter)) 0; }
+/* Pita hitam: lurus, selebar layar. Di pembuka koleksi ia duduk di tengah
+   gradasi Tentang → Koleksi (margin-block auto menaruhnya di tengah ruang
+   kosong di atas kalimat pembuka). */
+.pita--pita {
+  margin: auto calc(-1 * var(--gutter));
+  padding: clamp(20px, 2.6vw, 38px) 0;
+  background: var(--night);
+  color: var(--chalk);
+}
+.toolbox > .pita--pita { margin: 0; }
+.pita--pita .pita__set { align-items: center; }
+.pita--pita:hover .pita__track { animation-play-state: paused; }
 
 /* Latar: tulisan raksasa di belakang kartu. Lapisannya selebar layar dan
    setinggi panggung koleksi; isinya menempel di tengah layar selama kartu
@@ -747,6 +758,8 @@ body:has(.proj) .ajak { display: none; }
   align-items: center;
   overflow: hidden;
 }
+.pita--latar .pita__item { font-size: clamp(9rem, 21vw, 19rem); line-height: 0.8; letter-spacing: -0.03em; color: var(--ink); }
+.pita--latar .pita__item::after { margin-left: 0.4em; line-height: 2.2; color: var(--ink); }
 
 /* ============================================================
    MENU ATAS (halaman biasa) — sama dengan menu di sampul

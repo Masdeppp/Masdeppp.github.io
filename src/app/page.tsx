@@ -22,8 +22,9 @@ export default function Home() {
   const cards = getCollection();
   const gold = cards.find((c) => c.kind === "gold")!;
   const skills = getSkills();
-  // Pita skill disebar: kelompok pertama membuka koleksi, kelompok kedua
-  // menempel di belakang kartu, sisanya di Toolbox. Modelnya sama semua.
+  // Pita skill disebar: kelompok pertama jadi pita hitam di gradasi
+  // Tentang → Koleksi, kelompok kedua jadi tulisan raksasa di belakang
+  // kartu, sisanya pita hitam (arah sebaliknya) di Toolbox.
   const [tape, backdrop, ...rest] = skills.groups;
 
   return (
@@ -40,7 +41,7 @@ export default function Home() {
 
       <section className="koleksi" id="collection" aria-label="Project collection">
         <div className="koleksi__intro">
-          {tape && <Pita group={tape} reverse />}
+          {tape && <Pita group={tape} />}
           <p className="koleksi__lede">
             Every project is a card: the problem, the data, the labels, the metrics. Collect them all to unlock the gold card.
           </p>
@@ -80,7 +81,7 @@ export default function Home() {
           )}
         </ul>
         {rest.map((g, gi) => (
-          <Pita key={g.name} group={g} reverse={gi % 2 === 1} />
+          <Pita key={g.name} group={g} reverse={gi % 2 === 0} />
         ))}
       </section>
     </main>

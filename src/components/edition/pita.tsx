@@ -4,23 +4,24 @@ import type { Skills } from "@/lib/schema";
 type Group = Skills["groups"][number];
 
 /**
- * PITA — satu kelompok skill sebagai tulisan raksasa yang bergeser ke
- * samping. Satu model untuk semua: lurus, tanpa pita berwarna, tanpa nama
- * kelompok, tanpa level, warnanya tinta di atas latar terang.
+ * PITA — satu kelompok skill sebagai teks yang bergeser ke samping, tanpa
+ * nama kelompok dan tanpa level.
  *
- * - "baris": pita biasa (pembuka koleksi dan Toolbox).
- * - "latar": sama, tapi menempel di tengah layar di belakang kartu koleksi.
+ * - "pita": pita hitam lurus selebar layar (pembuka koleksi dan Toolbox).
+ *   Dengan `reverse`, arah gesernya dibalik.
+ * - "latar": tulisan raksasa yang menempel di tengah layar di belakang
+ *   kartu koleksi.
  *
  * Semuanya hiasan (aria-hidden); daftar lengkap untuk pembaca layar ada
  * di bagian Toolbox.
  */
 export function Pita({
   group,
-  variant = "baris",
+  variant = "pita",
   reverse = false,
 }: {
   group: Group;
-  variant?: "baris" | "latar";
+  variant?: "pita" | "latar";
   reverse?: boolean;
 }) {
   const track = (
@@ -41,7 +42,7 @@ export function Pita({
     <div
       className={`pita pita--${variant}${reverse ? " pita--balik" : ""}`}
       aria-hidden="true"
-      style={{ "--pita-dur": `${Math.max(60, group.items.length * 12)}s` } as CSSProperties}
+      style={{ "--pita-dur": `${variant === "latar" ? 70 : Math.max(30, group.items.length * 7)}s` } as CSSProperties}
     >
       {variant === "latar" ? <div className="pita__pin">{track}</div> : track}
     </div>
