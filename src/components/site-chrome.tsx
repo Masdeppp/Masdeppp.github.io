@@ -19,9 +19,9 @@ export function SiteFooter() {
     <footer className="ajak" id="kontak">
       <p className="eyebrow">(KONTAK)</p>
       <p className="ajak__big" aria-hidden="true">
-        AYO
+        Ayo
         <br />
-        NGOBROL
+        ngobrol
       </p>
       <h2 className="sr-only">Kontak</h2>
       {filled(p.seeking) && <p className="ajak__note">{p.seeking}</p>}

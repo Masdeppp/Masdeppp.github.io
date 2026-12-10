@@ -30,7 +30,7 @@ export function FloatingNav({ first }: { first: string }) {
   return (
     <nav className={`fnav${show ? "" : " is-hidden"}`} aria-label="Navigasi">
       <Link href="/" className="fnav__logo">
-        {first.toUpperCase()}/ML
+        {first.toLowerCase()}
       </Link>
       <Link href="/#koleksi"><Roll>Koleksi</Roll></Link>
       <Link href="/journey/"><Roll>Perjalanan</Roll></Link>

@@ -16,7 +16,7 @@ export default function WorkIndex() {
     <main id="main" className="halaman">
       <p className="eyebrow">(KOLEKSI LENGKAP)</p>
       <h1 className="halaman__title">
-        SEMUA <em>kartu</em>
+        Semua <em>kartu</em>
       </h1>
       <p className="halaman__lede">
         Tiap kartu membuka satu case study: konteks, masalah, pendekatan &amp; keputusan teknis, dan hasilnya.

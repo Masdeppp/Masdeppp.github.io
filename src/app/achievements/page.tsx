@@ -24,7 +24,7 @@ export default function Achievements() {
     <main id="main" className="halaman">
       <p className="eyebrow">(PRESTASI)</p>
       <h1 className="halaman__title">
-        SERTIFIKASI <em>&amp; pencapaian</em>
+        Sertifikasi <em>&amp; pencapaian</em>
       </h1>
       <p className="halaman__lede">
         Setiap entri punya tautan verifikasi resmi dari penerbitnya — bukan

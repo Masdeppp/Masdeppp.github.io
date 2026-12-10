@@ -20,9 +20,8 @@ const FILES = ["tokens.css", "globals.css", "components.css", "edition.css"];
 // Token yang memang berasal dari luar tokens.css.
 const EXTERNAL = new Set([
   // Dari next/font (src/app/fonts.ts).
-  "--font-anton",
-  "--font-inter-tight",
-  "--font-serif",
+  "--font-vina",
+  "--font-inter",
   "--font-mono-loaded",
   // Di-set per elemen oleh komponen (inline style atau JavaScript).
   "--p",    // progres scroll sampul, hero.tsx
@@ -30,6 +29,10 @@ const EXTERNAL = new Set([
   "--my",
   "--py",   // geser parallax kartu, collection.tsx
   "--rot",  // kemiringan kartu di koleksi, page.tsx
+  "--x",    // posisi mendatar kartu di koleksi, page.tsx
+  "--k",    // pembesaran kartu di koleksi, collection.tsx
+  "--sw",   // lebar slot kartu, di-set pada .koleksi__stage
+  "--pita-dur", // lama satu putaran pita toolbox, page.tsx
   "--len",  // panjang judul kartu, untuk menyesuaikan ukuran huruf
 ]);
 

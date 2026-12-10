@@ -1,35 +1,29 @@
 import localFont from "next/font/local";
 
 /* Font di-host sendiri dari src/fonts (lisensi OFL, lihat OFL.txt).
-   Dulu memakai next/font/google, tapi itu mengunduh font saat build;
-   dengan file lokal, build tetap jalan walau server font tidak bisa
-   dijangkau, dan tidak ada permintaan ke Google saat halaman dibuka.
+   File lokal: build tetap jalan walau server font tidak bisa dijangkau,
+   dan tidak ada permintaan ke Google saat halaman dibuka.
 
-   Empat suara, masing-masing satu tugas:
-   - Anton            judul condensed raksasa (nama, judul proyek, angka)
-   - Inter Tight      semua teks biasa, variabel 100–900
-   - Instrument Serif italik, aksen kecil ("model cards")
-   - JetBrains Mono   label kecil berkurung: (PROYEK 01), nomor kartu */
+   Tiga suara, masing-masing satu tugas:
+   - Vina Sans       judul condensed raksasa. Huruf kecilnya punya bentuk
+                     unik (d, e, a, g), jadi judul sengaja ditulis
+                     campur besar-kecil: "Deva", "Obye".
+   - Inter (opsz)    semua teks lain. Sumbu optical size membuat teks
+                     besar otomatis memakai potongan "Display" yang lebih
+                     rapat, teks kecil tetap potongan "Text".
+   - JetBrains Mono  label kecil berkurung: (PROYEK 01), nomor kartu */
 
-export const anton = localFont({
-  src: "../fonts/anton-400.woff2",
+export const vina = localFont({
+  src: "../fonts/vina-sans-400.woff2",
   weight: "400",
-  variable: "--font-anton",
+  variable: "--font-vina",
   display: "swap",
 });
 
-export const interTight = localFont({
-  src: "../fonts/inter-tight-var.woff2",
+export const inter = localFont({
+  src: "../fonts/inter-opsz-var.woff2",
   weight: "100 900",
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-
-export const serif = localFont({
-  src: "../fonts/instrument-serif-400-italic.woff2",
-  weight: "400",
-  style: "italic",
-  variable: "--font-serif",
+  variable: "--font-inter",
   display: "swap",
 });
 

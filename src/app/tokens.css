@@ -47,10 +47,9 @@
   /* ---------- Tipografi ----------
      Yang dirujuk adalah variabel dari next/font (src/app/fonts.ts),
      bukan nama font mentah: next/font memberi nama keluarga hasil
-     generate, jadi menulis "Anton" langsung tidak akan pernah cocok. */
-  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-  --font-body:    var(--font-inter-tight), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-accent:  var(--font-serif), Georgia, serif;
+     generate, jadi menulis "Vina Sans" langsung tidak akan pernah cocok. */
+  --font-display: var(--font-vina), Impact, "Arial Narrow", sans-serif;
+  --font-body:    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono:    var(--font-mono-loaded), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --t-xs:   0.78rem;

@@ -43,16 +43,26 @@ function cardSize(el: HTMLElement) {
   return { w: el.offsetWidth, h: el.offsetHeight };
 }
 
+/** Pembesaran kartu (properti CSS `scale`). Di koleksi kartu
+ *  diperbesar mengikuti layar; di tempat lain nilainya 1. */
+function scaleOf(el: HTMLElement): number {
+  const k = parseFloat(getComputedStyle(el).scale);
+  return Number.isFinite(k) && k > 0 ? k : 1;
+}
+
 /** Posisi kartu di layar sebagai transformasi untuk gandaannya. */
 function placeOf(el: HTMLElement, rot = 0) {
   const r = el.getBoundingClientRect();
   const { w, h } = cardSize(el);
+  const k = scaleOf(el);
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
+  const sw = (w * k) / 2;
+  const sh = (h * k) / 2;
   return {
-    transform: `translate(${cx - w / 2}px, ${cy - h / 2}px) rotate(${rot}deg) scale(1)`,
-    lift: `translate(${cx - w / 2}px, ${cy - h / 2 - 26}px) rotate(0deg) scale(1.05)`,
-    clip: `inset(${Math.max(0, cy - h / 2)}px ${Math.max(0, innerWidth - cx - w / 2)}px ${Math.max(0, innerHeight - cy - h / 2)}px ${Math.max(0, cx - w / 2)}px round 18px)`,
+    transform: `translate(${cx - w / 2}px, ${cy - h / 2}px) rotate(${rot}deg) scale(${k})`,
+    lift: `translate(${cx - w / 2}px, ${cy - h / 2 - 26}px) rotate(0deg) scale(${k * 1.05})`,
+    clip: `inset(${Math.max(0, cy - sh)}px ${Math.max(0, innerWidth - cx - sw)}px ${Math.max(0, innerHeight - cy - sh)}px ${Math.max(0, cx - sw)}px round ${Math.round(18 * k)}px)`,
   };
 }
 

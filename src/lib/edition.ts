@@ -24,7 +24,7 @@ export type CardColor = keyof typeof CARD_COLORS;
 export type CardVisual = "face" | "graph" | "matrix" | "radial" | "bars" | "bids" | "star";
 
 /** Urutan warna untuk proyek yang tidak memilih warnanya sendiri. */
-const COLOR_CYCLE: CardColor[] = ["lime", "orange", "pink", "blue", "cream"];
+export const COLOR_CYCLE: CardColor[] = ["lime", "orange", "pink", "blue", "cream"];
 
 export type ModelCard = {
   id: string;

@@ -110,8 +110,21 @@ export function Collection({
     const ask = () => {
       if (!raf) raf = requestAnimationFrame(paint);
     };
+    // Kartu dirancang 280×400; di koleksi ia diperbesar (CSS `scale`)
+    // supaya mengisi slotnya, yang ukurannya ikut layar seperti di situs
+    // kartu koleksi pada umumnya.
+    const size = () => {
+      const s0 = slots[0];
+      if (!s0) return;
+      el.style.setProperty("--k", (s0.clientWidth / cardOf(s0).offsetWidth).toFixed(4));
+    };
+    const resize = () => {
+      size();
+      ask();
+    };
+    size();
     window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
+    window.addEventListener("resize", resize);
 
     // Miring 3D + kilau mengikuti kursor.
     const move = (e: PointerEvent) => {
@@ -166,7 +179,7 @@ export function Collection({
 
     return () => {
       window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
+      window.removeEventListener("resize", resize);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerout", leave);
       el.removeEventListener("click", click, true);
@@ -178,7 +191,7 @@ export function Collection({
     <>
       <div className="koleksi__bar">
         <p className="koleksi__title">
-          KOLEKSI<em>model cards</em>
+          Koleksi<em>model cards</em>
         </p>
         <span className="koleksi__hint">scroll untuk membuka · klik kartu untuk masuk</span>
         <p className={`koleksi__count${gold ? " is-gold" : ""}`} aria-live="polite">

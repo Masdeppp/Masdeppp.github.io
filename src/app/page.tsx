@@ -1,17 +1,21 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { getProfile, getNow, getSkills } from "@/lib/content";
 import { SKILL_LEVEL_LABEL } from "@/lib/schema";
-import { getCollection, getHeadlineStats } from "@/lib/edition";
+import { CARD_COLORS, COLOR_CYCLE, getCollection, getHeadlineStats } from "@/lib/edition";
+import { formatMonth } from "@/lib/work";
 import { Hero } from "@/components/edition/hero";
 import { Statement } from "@/components/edition/statement";
 import { Collection } from "@/components/edition/collection";
 import { ModelCard } from "@/components/edition/model-card";
 
-/* Kecepatan parallax dan kemiringan tiap kartu, bergiliran. Kartu di
-   kolom kanan bergerak sedikit lebih cepat dari kolom kiri — selisih
-   itulah yang membuat deretan kartu terasa punya kedalaman. */
-const SPEEDS = [0, 0.16, 0.05, 0.2, 0.04, 0.15, 0.08, 0.18];
-const ROTS = [-4, 3, -2, 4, -3, 2, -1, 3];
+/* Tiap kartu menempati barisnya sendiri. Posisi mendatar (pusat kartu,
+   persen lebar), kecepatan parallax, dan kemiringan bergiliran supaya
+   deretannya terasa ditebar tangan, bukan digrid. Parallax-nya kecil
+   agar kartu tidak saling menimpa. */
+const XS = [30, 72, 22, 64, 36, 76];
+const SPEEDS = [0, 0.07, 0.03, 0.09, 0.02, 0.06];
+const ROTS = [-4, 3, -2, 4, -3, 2];
 
 export default function Home() {
   const p = getProfile();
@@ -25,11 +29,10 @@ export default function Home() {
     <main id="main">
       <Hero
         first={first}
-        city={p.location.city}
-        timeZone={p.location.timezone}
         intro={p.bio.short.split(/(?<=\.)\s/)[0]}
         email={p.links.email}
         avatar={p.avatar}
+        cards={cards.length - 1}
       />
 
       <Statement text={p.bio.short} stats={getHeadlineStats()} />
@@ -48,7 +51,12 @@ export default function Home() {
               className={`koleksi__slot${c.kind === "gold" ? " koleksi__slot--gold" : ""}`}
               data-speed={c.kind === "gold" ? 0 : SPEEDS[i % SPEEDS.length]}
               data-rot={c.kind === "gold" ? 0 : ROTS[i % ROTS.length]}
-              style={{ "--rot": `${c.kind === "gold" ? 0 : ROTS[i % ROTS.length]}deg` } as CSSProperties}
+              style={
+                {
+                  "--rot": `${c.kind === "gold" ? 0 : ROTS[i % ROTS.length]}deg`,
+                  "--x": `${c.kind === "gold" ? 50 : XS[i % XS.length]}%`,
+                } as CSSProperties
+              }
             >
               <ModelCard card={c} total={cards.length - 1} locked={c.kind === "gold"} />
             </div>
@@ -56,42 +64,81 @@ export default function Home() {
         </Collection>
       </section>
 
-      {/* Dua daftar pendek setelah koleksi: apa yang sedang dikerjakan dan
-          alat yang dipakai. Isinya tetap dari now.json dan skills.json. */}
-      <section className="catatan" aria-labelledby="sekarang">
-        <div className="catatan__col">
-          <p className="eyebrow" id="sekarang">(SEDANG DIKERJAKAN) — {now.updatedAt}</p>
-          <ul className="catatan__now">
-            {now.items.map((item) => (
-              <li key={item.id}>
-                <span className="catatan__kind">{item.kind}</span>
-                <h3>{item.title}</h3>
+      {/* Yang sedang dikerjakan: kartu kecil berwarna, satu per entri
+          now.json. Tautan ke kartu proyeknya kalau ada relatedWork. */}
+      <section className="sekarang" aria-labelledby="sekarang-t">
+        <div className="sekarang__head">
+          <p className="eyebrow">(SEDANG DIKERJAKAN) — {now.updatedAt}</p>
+          <h2 className="sekarang__title" id="sekarang-t">
+            Di meja <em>sekarang</em>
+          </h2>
+        </div>
+        <ul className="sekarang__list">
+          {now.items.map((item, i) => {
+            const c = CARD_COLORS[COLOR_CYCLE[(i + 1) % COLOR_CYCLE.length]];
+            return (
+              <li key={item.id} className="tiket" style={{ "--bg": c.bg, "--ink": c.ink } as CSSProperties}>
+                <div className="tiket__top">
+                  <span className="tiket__kind">{item.kind}</span>
+                  <span className="tiket__since">sejak {formatMonth(item.startedAt)}</span>
+                </div>
+                <h3>{item.title.replace(/^Project\s*:\s*/i, "")}</h3>
                 <p>{item.description}</p>
+                {item.progress !== null && (
+                  <span className="tiket__bar" aria-label={`${item.progress}% selesai`}>
+                    <i style={{ width: `${item.progress}%` }} />
+                  </span>
+                )}
+                {item.relatedWork && (
+                  <Link className="tiket__link" href={`/work/${item.relatedWork}/`}>
+                    Lihat kartunya →
+                  </Link>
+                )}
               </li>
-            ))}
-          </ul>
-        </div>
-        <div className="catatan__col">
-          <p className="eyebrow">(TOOLBOX)</p>
-          <div className="catatan__tools">
-            {skills.groups.map((g) => (
-              <div key={g.name}>
-                <h3>{g.name}</h3>
-                <ul>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Toolbox sebagai pita teks yang bergeser ke samping, satu pita per
+          kelompok. Pita itu hiasan (aria-hidden); daftar lengkapnya ada
+          untuk pembaca layar di <ul className="sr-only">. */}
+      <section className="toolbox" aria-labelledby="toolbox-t">
+        <p className="eyebrow toolbox__eyebrow" id="toolbox-t">
+          (TOOLBOX)
+        </p>
+        <ul className="sr-only">
+          {skills.groups.map((g) =>
+            g.items.map((s) => (
+              <li key={`${g.name}-${s.name}`}>
+                {g.name}: {s.name}, {SKILL_LEVEL_LABEL[s.level]}
+                {s.note ? `, ${s.note}` : ""}
+              </li>
+            ))
+          )}
+        </ul>
+        {skills.groups.map((g, gi) => (
+          <div
+            key={g.name}
+            className={`pita${gi % 2 ? " pita--balik" : ""}`}
+            aria-hidden="true"
+            style={{ "--pita-dur": `${Math.max(30, g.items.length * 7)}s` } as CSSProperties}
+          >
+            <span className="pita__label">{g.name}</span>
+            <div className="pita__track">
+              {[0, 1].map((copy) => (
+                <div className="pita__set" key={copy}>
                   {g.items.map((s) => (
-                    <li key={s.name}>
-                      <b>{s.name}</b>
-                      <span>
-                        {SKILL_LEVEL_LABEL[s.level]}
-                        {s.note ? ` · ${s.note}` : ""}
-                      </span>
-                    </li>
+                    <span className="pita__item" key={s.name}>
+                      {s.name}
+                      <sup>{SKILL_LEVEL_LABEL[s.level]}</sup>
+                    </span>
                   ))}
-                </ul>
-              </div>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
       </section>
     </main>
   );

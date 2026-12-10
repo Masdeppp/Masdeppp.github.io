@@ -7,33 +7,23 @@ import { reducedMotion } from "./flight";
 /**
  * HERO — sampul halaman depan.
  *
- * Nama raksasa, peran yang berganti (/ML, /NLP, /WEB, /DATA) dengan
- * gradasi latar yang ikut berganti, potret duotone, jam lokal, dan menu
- * yang teksnya berguling saat disentuh kursor. Saat di-scroll, sampul
- * mengecil dan membulat sebelum bagian perkenalan yang gelap naik.
+ * Nama raksasa (Vina Sans) dengan baris peran yang berganti
+ * (/ML, /NLP, /Web, /Data). Tiap peran membawa gradasinya sendiri:
+ * putih di atas, warna penuh di bawah. Potret berdiri DI DEPAN nama,
+ * menu tipis di atas memakai blend "difference" supaya tetap terbaca di
+ * warna apa pun. Saat di-scroll, sampul mengecil dan membulat sebelum
+ * bagian perkenalan yang gelap naik.
  *
  * Gradasinya berpindah halus karena --g1/--g2 didaftarkan dengan
  * @property di edition.css; tanpa itu warna CSS variable akan melompat.
  */
 
 export const ROLES = [
-  { word: "/ML", label: "MACHINE LEARNING" },
-  { word: "/NLP", label: "NATURAL LANGUAGE" },
-  { word: "/WEB", label: "WEB DEVELOPMENT" },
-  { word: "/DATA", label: "DATA" },
+  { word: "/ML", label: "Machine learning" },
+  { word: "/NLP", label: "Natural language processing" },
+  { word: "/Web", label: "Web development" },
+  { word: "/Data", label: "Data" },
 ];
-
-function useClock(timeZone: string) {
-  const [t, setT] = useState("--:--");
-  useEffect(() => {
-    const f = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone });
-    const tick = () => setT(f.format(new Date()).replace(".", ":"));
-    tick();
-    const id = window.setInterval(tick, 15000);
-    return () => window.clearInterval(id);
-  }, [timeZone]);
-  return t;
-}
 
 export function Roll({ children }: { children: string }) {
   return (
@@ -45,31 +35,29 @@ export function Roll({ children }: { children: string }) {
 
 export function Hero({
   first,
-  city,
-  timeZone,
   intro,
   email,
   avatar,
+  cards,
 }: {
   first: string;
-  city: string;
-  timeZone: string;
   intro: string;
   email: string;
   avatar: string;
+  /** Jumlah kartu di koleksi, tampil sebagai angka kecil di menu. */
+  cards: number;
 }) {
   const [role, setRole] = useState(0);
   const wrap = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(0);
-  const clock = useClock(timeZone);
 
   const start = () => {
     window.clearInterval(timer.current);
     if (reducedMotion()) return;
     timer.current = window.setInterval(() => {
       if (window.scrollY < window.innerHeight * 0.5) setRole((r) => (r + 1) % ROLES.length);
-    }, 2800);
+    }, 3200);
   };
 
   useEffect(() => {
@@ -110,39 +98,37 @@ export function Hero({
     };
   }, []);
 
-  const r = ROLES[role];
-
   return (
     <section className="hero-e" ref={wrap} aria-label="Pembuka">
       <div className="hero-e__stage" ref={stage} data-role={role}>
         <nav className="hero-e__nav" aria-label="Navigasi utama">
+          <a className="hero-e__logo" href="#main" aria-label={`${first}, ke atas`}>
+            {first.toLowerCase()}
+          </a>
           <div className="hero-e__links">
-            <a href="#koleksi"><Roll>Koleksi</Roll></a>
-            <Link href="/journey/"><Roll>Perjalanan</Roll></Link>
-            <Link href="/achievements/"><Roll>Prestasi</Roll></Link>
-          </div>
-          <span className="hero-e__logo" aria-hidden="true">
-            {first.toUpperCase()}
-            {r.word}
-          </span>
-          <div className="hero-e__right">
-            <span className="hero-e__clock">
-              {city} <b suppressHydrationWarning>{clock}</b> WIB
-            </span>
-            <a className="pill-e" href={`mailto:${email}`}>
-              <Roll>Ngobrol ↗</Roll>
+            <a href="#koleksi">
+              <Roll>Koleksi</Roll>
+              <sup aria-label={`${cards} kartu`}>{cards}</sup>
+            </a>
+            <Link href="/journey/">
+              <Roll>Perjalanan</Roll>
+            </Link>
+            <Link href="/achievements/">
+              <Roll>Prestasi</Roll>
+            </Link>
+            <a className="hero-e__talk" href={`mailto:${email}`}>
+              <Roll>Ngobrol↗</Roll>
             </a>
           </div>
         </nav>
 
         <h1 className="hero-e__name">
-          <span className="hero-e__big">{first.toUpperCase()}</span>
-          <span className="hero-e__rot" aria-live="off">
-            <span className="hero-e__rl" style={{ transform: `translateY(${-role * 1.12}em)` }}>
+          <span className="hero-e__big">{first}</span>
+          <span className="sr-only">, machine learning engineer dan web developer</span>
+          <span className="hero-e__rot" aria-hidden="true">
+            <span className="hero-e__rl" style={{ transform: `translateY(${-role * 0.92}em)` }}>
               {ROLES.map((x) => (
-                <span key={x.word} aria-hidden={x.word !== r.word}>
-                  {x.word}
-                </span>
+                <span key={x.word}>{x.word}</span>
               ))}
             </span>
           </span>
@@ -158,29 +144,26 @@ export function Hero({
         </div>
 
         <p className="hero-e__intro">
-          <b aria-hidden="true">↘</b>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M4 4l11 11M15 6v9H6" fill="none" stroke="currentColor" strokeWidth="2.6" />
+          </svg>
           {intro}
         </p>
 
-        <div className="hero-e__slides">
-          <div className="hero-e__dots" role="group" aria-label="Ganti peran">
-            {ROLES.map((x, i) => (
-              <button
-                key={x.word}
-                type="button"
-                className={i === role ? "is-on" : ""}
-                aria-label={x.label.toLowerCase()}
-                aria-pressed={i === role}
-                onClick={() => {
-                  setRole(i);
-                  start();
-                }}
-              />
-            ))}
-          </div>
-          <span>
-            0{role + 1} — {r.label}
-          </span>
+        <div className="hero-e__dots" role="group" aria-label="Ganti peran">
+          {ROLES.map((x, i) => (
+            <button
+              key={x.word}
+              type="button"
+              className={i === role ? "is-on" : ""}
+              aria-label={x.label}
+              aria-pressed={i === role}
+              onClick={() => {
+                setRole(i);
+                start();
+              }}
+            />
+          ))}
         </div>
       </div>
     </section>

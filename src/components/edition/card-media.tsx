@@ -153,7 +153,7 @@ export function CardBackArt({ letter }: { letter: string }) {
       {outer}
       {inner}
       <circle cx={100} cy={100} r={40} fill="#0e0e0e" stroke="currentColor" strokeOpacity={0.5} />
-      <text x={100} y={121} textAnchor="middle" fontFamily="var(--font-anton), Impact, sans-serif" fontSize={58} fill="currentColor">
+      <text x={100} y={125} textAnchor="middle" fontFamily="var(--font-vina), Impact, sans-serif" fontSize={72} fill="currentColor">
         {letter}
       </text>
     </svg>

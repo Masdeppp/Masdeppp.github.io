@@ -56,7 +56,7 @@
   padding-top: var(--s-5);
 }
 
-.cert h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 0.95; letter-spacing: 0; }
+.cert h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 4.8vw, 4rem); line-height: 0.82; letter-spacing: -0.02em; }
 
 /* <details> dipakai supaya accordion bekerja tanpa JavaScript sama
    sekali, dan tetap aksesibel lewat keyboard secara bawaan. */

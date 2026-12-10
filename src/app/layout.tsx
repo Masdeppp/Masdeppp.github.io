@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/content";
-import { anton, interTight, serif, mono } from "./fonts";
+import { vina, inter, mono } from "./fonts";
 import { SiteFooter } from "@/components/site-chrome";
 import { FloatingNav } from "@/components/edition/floating-nav";
 import "./globals.css";
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${anton.variable} ${interTight.variable} ${serif.variable} ${mono.variable}`}
+      className={`${vina.variable} ${inter.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
