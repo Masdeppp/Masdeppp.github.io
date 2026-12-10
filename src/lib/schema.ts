@@ -50,6 +50,11 @@ export const profileSchema = z.object({
   }),
   seeking: z.string(),
   avatar: z.string(),
+  /**
+   * Potret hero, satu per peran (/ML, /NLP, /Web, /Data), berganti
+   * bersama kata perannya. Kosong = hero memakai `avatar` saja.
+   */
+  portraits: z.array(z.string()).max(4).optional(),
   bio: z.object({
     short: z.string().min(1).max(300),
     long: z.string().min(1),

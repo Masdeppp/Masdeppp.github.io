@@ -33,7 +33,7 @@ export default function Home() {
         first={first}
         intro={p.bio.short.split(/(?<=\.)\s/)[0]}
         email={p.links.email}
-        avatar={p.avatar}
+        portraits={p.portraits?.length ? p.portraits : p.avatar ? [p.avatar] : []}
         cards={cards.length - 1}
       />
 

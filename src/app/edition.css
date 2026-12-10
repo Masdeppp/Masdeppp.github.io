@@ -156,13 +156,20 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 /* Duotone otomatis: foto jadi hitam-putih berkontras tinggi, lalu
    "dikalikan" dengan warna peran yang sedang aktif. */
 .hero-e__portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
   filter: grayscale(1) contrast(1.25) brightness(0.95);
   mix-blend-mode: multiply;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
+/* Satu foto per peran: yang aktif muncul bersamaan dengan kata perannya. */
+.hero-e__portrait img.is-on { opacity: 1; transform: none; }
 
 .hero-e__intro {
   position: absolute;
@@ -829,5 +836,6 @@ body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
   .pita__track { animation: none; }
   .hero-e__stage { transform: none; border-radius: 0; }
   .hero-e__big, .hero-e__rot, .hero-e__portrait { transform: none; }
+  .hero-e__portrait img { transform: none; transition: none; }
   .koleksi__slot { --py: 0px; }
 }

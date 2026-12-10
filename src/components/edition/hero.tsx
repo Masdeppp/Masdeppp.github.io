@@ -37,13 +37,14 @@ export function Hero({
   first,
   intro,
   email,
-  avatar,
+  portraits,
   cards,
 }: {
   first: string;
   intro: string;
   email: string;
-  avatar: string;
+  /** Satu foto per peran; ikut berganti bersama kata perannya. */
+  portraits: string[];
   /** Jumlah kartu di koleksi, tampil sebagai angka kecil di menu. */
   cards: number;
 }) {
@@ -135,9 +136,21 @@ export function Hero({
         </h1>
 
         <div className="hero-e__portrait">
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt={`Portrait of ${first}`} />
+          {portraits.length ? (
+            portraits.map((src, i) => {
+              const on = i === role % portraits.length;
+              return (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={src}
+                  src={src}
+                  alt={on ? `Portrait of ${first}` : ""}
+                  aria-hidden={on ? undefined : true}
+                  className={on ? "is-on" : undefined}
+                  decoding="async"
+                />
+              );
+            })
           ) : (
             <Silhouette />
           )}
