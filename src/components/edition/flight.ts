@@ -5,8 +5,7 @@
  *
  * Buka kartu:
  *   1. Salinan kartu diangkat ke lapisan teratas dan membesar ke tengah
- *      layar, sementara tirai naik di belakangnya. Warna tirai adalah
- *      pasangan kontras kartunya (CARD_COLORS[..].tirai).
+ *      layar, sementara tirai sewarna kartunya naik di belakangnya.
  *   2. Saat tirai menutup penuh, router pindah halaman. Halaman tujuan
  *      menggambar kartu yang sama di slot kiri atas (--dock-transform),
  *      menyembunyikannya, lalu memanggil land(kartuSlot).
@@ -90,14 +89,26 @@ function lift(card: HTMLElement, from: string, into: HTMLElement) {
   return fly;
 }
 
-/** Tirai berwarna pasangan kartunya (data-tirai), kalau ada. */
+/** Tirai berwarna dasar kartunya (data-color), sama dengan latar halaman
+ *  kartu itu; tepian dan bayangan kartu menjaga bentuknya tetap terlihat. */
+/** Warna #rrggbb yang gelap (kartu profil): tirainya dibuat sedikit lebih terang, bukan lebih gelap. */
+function isDark(hex: string) {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  if (!m) return false;
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.25;
+}
+
 function curtain(tint?: string) {
   const root = document.createElement("div");
   root.className = "tirai";
   root.setAttribute("aria-hidden", "true");
   const wrap = document.createElement("div");
   wrap.className = "tirai__wrap";
-  if (tint) wrap.style.background = tint;
+  if (tint) {
+    wrap.style.setProperty("--tirai", tint);
+    wrap.dataset.tone = isDark(tint) ? "gelap" : "terang";
+  }
   root.append(wrap);
   return { root, wrap };
 }
@@ -114,7 +125,7 @@ function travel(card: HTMLElement | null, href: string, router: Router, before?:
   if (!l) return false;
   active = true;
 
-  const { root, wrap } = curtain(card?.dataset.tirai);
+  const { root, wrap } = curtain(card?.dataset.color);
   l.append(root);
   const from = card ? placeOf(card) : null;
   let fly: HTMLElement | null = null;

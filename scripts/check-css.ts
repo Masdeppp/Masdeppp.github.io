@@ -35,6 +35,9 @@ const EXTERNAL = new Set([
   "--pita-dur", // lama satu putaran pita toolbox, page.tsx
   "--len",  // panjang judul kartu, untuk menyesuaikan ukuran huruf
   "--side", // ruang kiri-kanan judul raksasa, di-set pada .proj__hero
+  "--rim-top",    // tepian kartu (atas), di-set pada .mcard__face
+  "--rim-bottom", // tepian kartu (bawah), di-set pada .mcard__face
+  "--tirai",      // warna dasar kartu untuk tirai, di-set flight.ts
 ]);
 
 const tokensCss = fs.readFileSync(path.join(DIR, "tokens.css"), "utf8");

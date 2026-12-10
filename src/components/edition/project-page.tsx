@@ -40,7 +40,7 @@ export function ProjectPage({
       <ModelCard card={card} total={total} open asLink={false} className="is-dock" />
 
       <main id="main">
-        <header className="proj__hero">
+        <header className={`proj__hero${card.kind === "gold" ? " proj__hero--ringkas" : ""}`}>
           <p className="proj__giant" aria-hidden="true" style={{ "--len": card.title.length } as CSSProperties}>
             {[...card.title].map((ch, i) => (
               <span key={i}>

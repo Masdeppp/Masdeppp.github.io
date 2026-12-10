@@ -90,7 +90,7 @@ export function ModelCard({
 
   if (!asLink) {
     return (
-      <span className={cls} style={vars} data-card={card.id} data-tirai={c.tirai} aria-hidden="true">
+      <span className={cls} style={vars} data-card={card.id} data-color={c.bg} aria-hidden="true">
         {inner}
       </span>
     );
@@ -103,7 +103,6 @@ export function ModelCard({
       style={vars}
       data-card={card.id}
       data-color={c.bg}
-      data-tirai={c.tirai}
       aria-label={`${card.title}: ${card.type}, ${card.stat}`}
       aria-disabled={locked || undefined}
       tabIndex={locked ? -1 : undefined}

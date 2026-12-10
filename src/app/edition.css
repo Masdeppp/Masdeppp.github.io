@@ -364,14 +364,31 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   mask: radial-gradient(circle 8px at 50% 18px, #0000 96%, #000 100%);
   box-shadow: 0 22px 36px -18px rgba(0, 0, 0, 0.45);
 }
-.mcard__front { background: var(--bg); color: var(--ink); padding: 15px 17px; }
+/* Tepian kartu: bingkai 7px yang bergradasi dari warna kartu yang lebih
+   gelap di atas ke yang lebih terang di bawah, mengelilingi panel dalam
+   yang bergradasi kebalikannya. Hasilnya kartu terlihat timbul dan
+   bentuknya tetap terbaca walau latarnya sewarna. Kartu dirancang
+   280×400; isi di dalam bingkai diukur dari tepi panel dalam. */
+.mcard__face {
+  --rim-top: color-mix(in srgb, var(--bg) 66%, #000);
+  --rim-bottom: color-mix(in srgb, var(--bg) 62%, #fff);
+  border: 7px solid transparent;
+}
+.mcard__front {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, #fff), var(--bg) 48%, color-mix(in srgb, var(--bg) 92%, #000)) padding-box,
+    linear-gradient(180deg, var(--rim-top), var(--rim-bottom)) border-box;
+  color: var(--ink);
+  padding: 8px 10px;
+}
 .mcard__back {
   transform: rotateY(180deg);
-  background: radial-gradient(circle at 50% 46%, #2a2a2a, #0e0e0e 72%);
-  box-shadow: inset 0 0 0 8px var(--bg), inset 0 0 0 9px #0e0e0e;
+  background:
+    radial-gradient(circle at 50% 46%, #2a2a2a, #0e0e0e 72%) padding-box,
+    linear-gradient(180deg, var(--rim-top), var(--rim-bottom)) border-box;
   color: var(--chalk);
 }
-.mcard__back svg { position: absolute; left: 20px; top: 80px; width: 240px; height: 240px; }
+.mcard__back svg { position: absolute; left: 13px; top: 73px; width: 240px; height: 240px; }
 .mcard__back-top, .mcard__back-bottom {
   position: absolute;
   left: 0;
@@ -382,8 +399,8 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   letter-spacing: 0.14em;
   opacity: 0.75;
 }
-.mcard__back-top { top: 42px; }
-.mcard__back-bottom { bottom: 30px; }
+.mcard__back-top { top: 35px; }
+.mcard__back-bottom { bottom: 23px; }
 
 .mcard__head { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; }
 .mcard__type { padding: 3px 8px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); }
@@ -410,10 +427,10 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   font-weight: 600;
   line-height: 1.25;
 }
-.mcard__foot { position: absolute; left: 17px; right: 17px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.7; }
+.mcard__foot { position: absolute; left: 10px; right: 10px; bottom: 5px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.7; }
 .mcard__foot b { font: 0.85rem/1 system-ui, sans-serif; letter-spacing: 1px; }
 
-.mcard__glare, .mcard__holo { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.mcard__glare, .mcard__holo { position: absolute; inset: -7px; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
 .mcard__glare { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.6), transparent 46%); mix-blend-mode: overlay; }
 .mcard__holo {
   background: linear-gradient(115deg, transparent 22%, #ff9de0 36%, #8ff1ff 46%, #fff79a 56%, #b5ffb0 64%, transparent 78%);
@@ -424,7 +441,11 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 .mcard:hover .mcard__glare { opacity: 0.8; }
 .mcard:hover .mcard__holo { opacity: 0.32; }
 
-.mcard--gold .mcard__front { background: linear-gradient(135deg, #fbe78c, #d7a331 30%, #fff2b8 52%, #c48a1c 74%, #f6d870); }
+.mcard--gold .mcard__front {
+  background:
+    linear-gradient(135deg, #fbe78c, #d7a331 30%, #fff2b8 52%, #c48a1c 74%, #f6d870) padding-box,
+    linear-gradient(180deg, #8a5f12, #f7dc84) border-box;
+}
 .mcard--gold .mcard__holo { opacity: 0.25; }
 
 /* ============================================================
@@ -443,11 +464,20 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   pointer-events: none;
   will-change: transform;
 }
-.flight__card .mcard__face { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22); }
+.flight__card .mcard__face { box-shadow: 0 40px 90px -10px rgba(0, 0, 0, 0.5), 0 14px 26px -10px rgba(0, 0, 0, 0.4); }
 /* Tirai: lapisan gelap yang naik dari bawah menutup layar, lalu terus
    naik meninggalkan layar setelah halaman berganti. */
 .tirai { position: fixed; inset: 0; z-index: 95; overflow: hidden; }
 .tirai__wrap { position: absolute; inset: 0; background: var(--night); transform: translateY(100%); }
+/* Tirai ikut warna dasar kartu (--tirai, di-set flight.ts), tapi satu tingkat
+   lebih dalam dengan vinyet halus, supaya kartu yang terbang tetap terbaca
+   bentuknya. Kartu gelap kebalikannya: tirai sedikit lebih terang. */
+.tirai__wrap[data-tone="terang"] {
+  background: radial-gradient(80% 70% at 50% 48%, color-mix(in srgb, var(--tirai) 90%, #000), color-mix(in srgb, var(--tirai) 78%, #000));
+}
+.tirai__wrap[data-tone="gelap"] {
+  background: radial-gradient(80% 70% at 50% 48%, color-mix(in srgb, var(--tirai) 84%, #fff), color-mix(in srgb, var(--tirai) 93%, #fff));
+}
 
 /* ============================================================
    HALAMAN PROYEK
@@ -535,7 +565,7 @@ body:has(.proj) .ajak { display: none; }
 /* --side: ruang kiri-kanan judul raksasa, cukup lebar untuk melewati
    kartu di slot (dan tetap simetris supaya judul tetap di tengah). */
 .proj__hero {
-  --side: calc(var(--dock-x) + var(--dock-w) + 40px);
+  --side: calc(var(--dock-x) + var(--dock-w) + 48px);
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -577,6 +607,11 @@ body:has(.proj) .ajak { display: none; }
   border-top: var(--bw) solid var(--rule);
   text-align: left;
 }
+/* Halaman yang isinya pendek (kartu emas): fakta langsung menyusul judul,
+   tidak menunggu di dasar layar. */
+.proj__hero--ringkas { min-height: 0; padding-top: 13svh; padding-bottom: 24px; }
+.proj__hero--ringkas .proj__facts { position: static; align-self: stretch; margin: 7vh calc(var(--gutter) - var(--side)) 0 0; }
+.proj__hero--ringkas ~ .proj__body { padding-bottom: 10vh; }
 .proj__facts dt { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.65; margin-bottom: 4px; }
 .proj__facts dd { margin: 0; font-size: 0.98rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 
@@ -621,6 +656,8 @@ body:has(.proj) .ajak { display: none; }
   .proj__body { padding: 32px var(--gutter) 0; }
   .proj__case { grid-template-columns: minmax(0, 1fr); }
   .proj__toc { position: static; }
+  /* Alamat email terlalu panjang untuk setengah lebar layar HP. */
+  .proj__hero--ringkas .proj__facts > div:first-child { grid-column: 1 / -1; }
 }
 
 /* ---------- Tulisan MDX di halaman proyek ---------- */
