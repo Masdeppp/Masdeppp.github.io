@@ -9,14 +9,13 @@ import { markCollected } from "./collection";
 /**
  * Bingkai halaman proyek (dan halaman lain yang dibuka dari kartu).
  *
- * Halaman ini digambar dalam keadaan yang sama dengan akhir animasi
- * kartu: latar warna kartu dan kartu "parkir" di slot kiri atas. Jadi
- * saat lapisan animasi dibuang, yang tersisa persis halaman ini. Setelah
- * itu judul naik huruf per huruf (kelas .is-in).
+ * Halaman ini dibuka di balik tirai (flight.ts): latar warna kartu dan
+ * kartunya sudah terpasang miring di slot kiri atas. Begitu tergambar,
+ * halaman memberi tahu tirai (land) supaya tirai naik meninggalkan
+ * layar, lalu judul naik huruf per huruf (kelas .is-in).
  *
- * Tombol × dan "← Koleksi" menerbangkan kartu kembali ke tempatnya di
- * beranda. Kartu "berikutnya" di bawah halaman memakai animasi yang sama
- * dengan kartu di beranda, sambil melempar kartu lama keluar dari slot.
+ * Tombol ×, "← Koleksi", dan Esc kembali ke beranda lewat tirai yang
+ * sama. Kartu "berikutnya" di bawah halaman juga membuka lewat tirai.
  */
 export function ProjectShell({
   id,
@@ -45,10 +44,10 @@ export function ProjectShell({
 
     let t = 0;
     if (flightActive()) {
-      // Biarkan lapisan animasi memudar dulu, baru judul naik.
+      // Tirai mulai naik; judul ikut naik saat tirai setengah jalan.
       requestAnimationFrame(() => {
         land();
-        t = window.setTimeout(() => el.classList.add("is-in"), 180);
+        t = window.setTimeout(() => el.classList.add("is-in"), 450);
       });
     } else {
       t = window.setTimeout(() => el.classList.add("is-in"), 60);
@@ -58,11 +57,7 @@ export function ProjectShell({
       const card = (e.target as HTMLElement).closest<HTMLElement>(".proj__next .mcard");
       if (!card || !plainClick(e)) return;
       const href = card.getAttribute("href");
-      const dock = el.querySelector<HTMLElement>(".mcard.is-dock");
-      if (href && launch(card, href, router, { toss: dock })) {
-        e.preventDefault();
-        el.classList.remove("is-in");
-      }
+      if (href && launch(card, href, router)) e.preventDefault();
     };
     el.addEventListener("click", next, true);
 
@@ -81,13 +76,8 @@ export function ProjectShell({
   }, [id]);
 
   const goBack = (e?: { preventDefault: () => void }) => {
-    const el = host.current;
-    const dock = el?.querySelector<HTMLElement>(".mcard.is-dock");
-    if (!el || !dock) return;
     e?.preventDefault();
-    el.classList.remove("is-in");
-    el.classList.add("is-leaving");
-    depart(dock, id, bg, router, "/");
+    depart(id, router, "/");
   };
 
   return (

@@ -1,26 +1,28 @@
 "use client";
 
 /**
- * PENERBANGAN KARTU — animasi kartu → halaman proyek, dan sebaliknya.
+ * TIRAI — perpindahan kartu → halaman, dan sebaliknya.
  *
- * Cara kerjanya mirip "shared element transition", tanpa library:
- *   1. Kartu yang diklik digandakan ke lapisan #flight-layer (posisi fixed,
- *      di atas seluruh halaman). Kartu aslinya disembunyikan.
- *   2. Gandaan itu terbang ke slot di pojok kiri atas, sementara panel
- *      berwarna kartu meluas dari posisi kartu sampai memenuhi layar.
- *   3. Di tengah jalan, router pindah ke halaman proyek. Halaman itu
- *      digambar dengan warna dan kartu-di-slot yang SAMA persis, jadi
- *      saat lapisan dibuang tidak ada yang berkedip.
+ * Alurnya meniru cara situs kartu koleksi bekerja:
+ *   1. Kartu diklik. Tirai gelap naik dari bawah layar (1,2 detik),
+ *      sementara isinya — "Membuka / <judul kartu> / kartu 03" — naik
+ *      kata demi kata. Isi tirai bergerak berlawanan arah dengan tirainya,
+ *      jadi tulisan terlihat diam sementara tirai "membuka" di atasnya.
+ *   2. Saat tirai menutup penuh, router pindah halaman. Halaman tujuan
+ *      sudah digambar dengan kartu terpasang miring di slot kiri atas.
+ *   3. Begitu halaman baru siap (land()), tulisan keluar ke atas dan tirai
+ *      terus naik meninggalkan layar, memperlihatkan halaman baru.
  *
- * #flight-layer ada di layout, sehingga tetap hidup selama navigasi
+ * #flight-layer ada di layout, jadi tirai tetap hidup selama navigasi
  * client-side. Kalau JavaScript mati atau pengguna minta gerak
  * dikurangi, kartu tetap tautan biasa.
  */
 
 type Router = { push: (href: string, opts?: { scroll?: boolean }) => void };
 
-const EASE = "cubic-bezier(.65,0,.25,1)";
-const FULL = "inset(0px 0px 0px 0px round 0px)";
+const DUR = 1200;
+const EXPO_IN_OUT = "cubic-bezier(.87,0,.13,1)";
+const EXPO_OUT = "cubic-bezier(.16,1,.3,1)";
 const RETURN_KEY = "flight:return";
 
 let landedResolve: (() => void) | null = null;
@@ -29,83 +31,118 @@ let active = false;
 export const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+export const flightActive = () => active;
+
 function layer(): HTMLElement | null {
   return document.getElementById("flight-layer");
 }
 
-/** Transformasi kartu yang sedang "parkir" di slot — dibaca dari CSS,
- *  supaya posisi slot cukup diatur di satu tempat (edition.css). */
-function dockTransform(): string {
-  return getComputedStyle(document.documentElement).getPropertyValue("--dock-transform").trim();
+/** Satu baris tirai: tiap kata dibungkus topeng supaya bisa naik masuk. */
+function curtain(words: Array<{ text: string; title?: boolean }>, accent: string): HTMLElement {
+  const root = document.createElement("div");
+  root.className = "tirai";
+  root.setAttribute("aria-hidden", "true");
+  root.style.setProperty("--tirai-accent", accent);
+  const wrap = document.createElement("div");
+  wrap.className = "tirai__wrap";
+  const inner = document.createElement("div");
+  inner.className = "tirai__inner";
+  const line = document.createElement("p");
+  line.className = "tirai__text";
+  words.forEach((w) => {
+    const mask = document.createElement("span");
+    mask.className = `tirai__mask${w.title ? " tirai__mask--title" : ""}`;
+    const word = document.createElement("span");
+    word.textContent = w.text;
+    mask.append(word);
+    line.append(mask);
+  });
+  inner.append(line);
+  wrap.append(inner);
+  root.append(wrap);
+  return root;
 }
 
-function cardSize(el: HTMLElement) {
-  return { w: el.offsetWidth, h: el.offsetHeight };
+function words(root: HTMLElement) {
+  return [...root.querySelectorAll<HTMLElement>(".tirai__mask > span")];
 }
 
-/** Pembesaran kartu (properti CSS `scale`). Di koleksi kartu
- *  diperbesar mengikuti layar; di tempat lain nilainya 1. */
-function scaleOf(el: HTMLElement): number {
-  const k = parseFloat(getComputedStyle(el).scale);
-  return Number.isFinite(k) && k > 0 ? k : 1;
+/** Tirai naik sampai menutup layar. Selesai saat layar tertutup penuh. */
+function cover(root: HTMLElement): Promise<void> {
+  const wrap = root.querySelector<HTMLElement>(".tirai__wrap")!;
+  const inner = root.querySelector<HTMLElement>(".tirai__inner")!;
+  const opts = { duration: DUR, easing: EXPO_IN_OUT, fill: "forwards" as const };
+  const a = wrap.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }], opts);
+  inner.animate([{ transform: "translateY(-100%)" }, { transform: "translateY(0%)" }], opts);
+  words(root).forEach((w, i) =>
+    w.animate([{ transform: "translateY(105%)" }, { transform: "translateY(0%)" }], {
+      duration: 800,
+      delay: 300 + i * 60,
+      easing: EXPO_OUT,
+      fill: "both",
+    })
+  );
+  return a.finished.then(() => undefined);
 }
 
-/** Posisi kartu di layar sebagai transformasi untuk gandaannya. */
-function placeOf(el: HTMLElement, rot = 0) {
-  const r = el.getBoundingClientRect();
-  const { w, h } = cardSize(el);
-  const k = scaleOf(el);
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
-  const sw = (w * k) / 2;
-  const sh = (h * k) / 2;
-  return {
-    transform: `translate(${cx - w / 2}px, ${cy - h / 2}px) rotate(${rot}deg) scale(${k})`,
-    lift: `translate(${cx - w / 2}px, ${cy - h / 2 - 26}px) rotate(0deg) scale(${k * 1.05})`,
-    clip: `inset(${Math.max(0, cy - sh)}px ${Math.max(0, innerWidth - cx - sw)}px ${Math.max(0, innerHeight - cy - sh)}px ${Math.max(0, cx - sw)}px round ${Math.round(18 * k)}px)`,
-  };
-}
-
-function rotationOf(el: HTMLElement): number {
-  const host = el.closest<HTMLElement>("[data-rot]");
-  return host ? Number(host.dataset.rot) || 0 : 0;
-}
-
-function makeFlyer(source: HTMLElement): HTMLElement {
-  const f = source.cloneNode(true) as HTMLElement;
-  f.classList.add("is-open", "flight__card");
-  f.classList.remove("is-locked", "is-dock", "is-tossed");
-  f.removeAttribute("href");
-  f.setAttribute("aria-hidden", "true");
-  const tilt = f.querySelector<HTMLElement>(".mcard__tilt");
-  if (tilt) tilt.style.transform = "";
-  f.style.width = `${source.offsetWidth}px`;
-  f.style.height = `${source.offsetHeight}px`;
-  return f;
-}
-
-function makePanel(color: string): HTMLElement {
-  const p = document.createElement("div");
-  p.className = "flight__panel";
-  p.style.background = color;
-  return p;
-}
-
-function cleanup(fade = true) {
-  const l = layer();
-  if (!l) return;
-  const kids = [...l.children] as HTMLElement[];
-  if (!fade || reducedMotion()) {
-    kids.forEach((k) => k.remove());
-  } else {
-    kids.forEach((k) =>
-      k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished.then(() => k.remove())
+/** Tulisan keluar ke atas, tirai terus naik meninggalkan layar. */
+function reveal(root: HTMLElement) {
+  const wrap = root.querySelector<HTMLElement>(".tirai__wrap")!;
+  const inner = root.querySelector<HTMLElement>(".tirai__inner")!;
+  words(root)
+    .reverse()
+    .forEach((w, i) =>
+      w.animate([{ transform: "translateY(0%)" }, { transform: "translateY(-105%)" }], {
+        duration: 800,
+        delay: i * 60,
+        easing: EXPO_OUT,
+        fill: "forwards",
+      })
     );
-  }
-  active = false;
+  const opts = { duration: DUR, easing: EXPO_IN_OUT, fill: "forwards" as const };
+  inner.animate([{ transform: "translateY(0%)" }, { transform: "translateY(100%)" }], opts);
+  wrap
+    .animate([{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], opts)
+    .finished.then(() => {
+      root.remove();
+      active = false;
+    });
 }
 
-export const flightActive = () => active;
+/**
+ * Tutup layar dengan tirai, pindah ke `href`, lalu buka tirai setelah
+ * halaman tujuan memanggil land() (atau paling lambat 1,6 detik kemudian).
+ */
+function travel(
+  href: string,
+  router: Router,
+  text: Array<{ text: string; title?: boolean }>,
+  accent: string,
+  before?: () => void
+) {
+  const l = layer();
+  if (!l) return false;
+  active = true;
+  const root = curtain(text, accent);
+  l.append(root);
+  const landed = new Promise<void>((res) => (landedResolve = res));
+  cover(root).then(() => {
+    before?.();
+    router.push(href);
+    Promise.race([landed, new Promise((r) => setTimeout(r, 1600))]).then(() => reveal(root));
+  });
+  return true;
+}
+
+/** Warna kartu sebagai aksen tirai gelap — kecuali kartunya sendiri
+ *  gelap (kartu profil), yang akan hilang di atas tirai. */
+function brightOr(hex: string | undefined, fallback: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? "");
+  if (!m) return fallback;
+  const n = parseInt(m[1], 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum < 90 ? fallback : `#${m[1]}`;
+}
 
 /** Halaman tujuan memanggil ini saat sudah tergambar. */
 export function land() {
@@ -117,79 +154,32 @@ export function land() {
  * Kartu → halaman. `card` adalah elemen .mcard yang diklik.
  * Mengembalikan false kalau animasi tidak dijalankan (biarkan tautan biasa).
  */
-export function launch(card: HTMLElement, href: string, router: Router, opts: { toss?: HTMLElement | null } = {}) {
-  const l = layer();
-  if (!l || active || reducedMotion()) return false;
-  active = true;
-
-  const color = card.dataset.color || getComputedStyle(card).getPropertyValue("--bg");
-  const start = placeOf(card, rotationOf(card));
-  const flyer = makeFlyer(card);
-  const panel = makePanel(color);
-  l.append(panel, flyer);
-  card.style.visibility = "hidden";
-
-  if (opts.toss) {
-    opts.toss.animate(
-      [
-        { transform: dockTransform(), opacity: 1 },
-        { transform: "translate(-360px, -40px) rotate(-28deg) scale(.4)", opacity: 0 },
-      ],
-      { duration: 520, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }
-    );
-  }
-
-  const dur = 950;
-  const a1 = flyer.animate(
-    [{ transform: start.transform }, { transform: start.lift, offset: 0.22 }, { transform: dockTransform() }],
-    { duration: dur, easing: EASE, fill: "forwards" }
-  );
-  const a2 = panel.animate([{ clipPath: start.clip }, { clipPath: start.clip, offset: 0.18 }, { clipPath: FULL }], {
-    duration: dur,
-    easing: EASE,
-    fill: "forwards",
-  });
-
-  const landed = new Promise<void>((res) => (landedResolve = res));
-  window.setTimeout(() => router.push(href), 520);
-
-  Promise.all([a1.finished, a2.finished]).then(() =>
-    Promise.race([landed, new Promise((r) => setTimeout(r, 1600))]).then(() => {
-      card.style.visibility = "";
-      cleanup();
-    })
-  );
-  return true;
+export function launch(card: HTMLElement, href: string, router: Router) {
+  if (active || reducedMotion()) return false;
+  const no = card.dataset.no ?? "";
+  const title = card.dataset.title ?? "";
+  const text =
+    no === "emas"
+      ? [{ text: "Membuka" }, { text: "kartu emas", title: true }]
+      : [{ text: "Membuka" }, { text: title, title: true }, { text: `kartu ${no}` }];
+  return travel(href, router, text, brightOr(card.dataset.color, "#c8f53a"));
 }
 
-/**
- * Halaman → koleksi. Dipanggil tombol × di halaman proyek: lapisan
- * menutupi layar dengan warna halaman dan kartu di slot, lalu router
- * kembali ke beranda. Koleksi memanggil `returnTo` setelah tergambar.
- */
-export function depart(dockCard: HTMLElement, id: string, color: string, router: Router, href = "/") {
-  const l = layer();
-  if (!l || active || reducedMotion()) {
+/** Halaman → koleksi (tombol ×, "← Koleksi", Esc). */
+export function depart(id: string, router: Router, href = "/") {
+  if (active) return;
+  if (reducedMotion()) {
     router.push(href);
     return;
   }
-  active = true;
-  const flyer = makeFlyer(dockCard);
-  flyer.style.transform = dockTransform();
-  const panel = makePanel(color);
-  l.append(panel, flyer);
-  try {
-    sessionStorage.setItem(RETURN_KEY, id);
-  } catch {}
-  router.push(href);
-  // Kalau beranda tidak mengambil alih (misalnya pindah ke halaman lain),
-  // lapisan tetap dibuang.
-  window.setTimeout(() => {
-    if (active && layer()?.querySelector(".flight__panel") === panel && !panel.dataset.taken) cleanup();
-  }, 2500);
+  travel(href, router, [{ text: "Kembali ke" }, { text: "koleksi", title: true }], "#c8f53a", () => {
+    try {
+      sessionStorage.setItem(RETURN_KEY, id);
+    } catch {}
+  });
 }
 
-/** Id kartu yang sedang pulang ke koleksi, kalau ada. */
+/** Id kartu yang baru ditinggalkan, kalau beranda dibuka lewat tirai. */
 export function pendingReturn(): string | null {
   try {
     const id = sessionStorage.getItem(RETURN_KEY);
@@ -198,33 +188,6 @@ export function pendingReturn(): string | null {
   } catch {
     return null;
   }
-}
-
-export function returnTo(card: HTMLElement) {
-  const l = layer();
-  const panel = l?.querySelector<HTMLElement>(".flight__panel");
-  const flyer = l?.querySelector<HTMLElement>(".flight__card");
-  if (!l || !panel || !flyer) {
-    cleanup(false);
-    return;
-  }
-  panel.dataset.taken = "1";
-  const end = placeOf(card, rotationOf(card));
-  card.style.visibility = "hidden";
-  const a1 = flyer.animate(
-    [{ transform: dockTransform() }, { transform: end.lift, offset: 0.78 }, { transform: end.transform }],
-    { duration: 900, easing: EASE, fill: "forwards" }
-  );
-  panel.animate([{ clipPath: FULL }, { clipPath: end.clip }], {
-    duration: 760,
-    delay: 120,
-    easing: EASE,
-    fill: "forwards",
-  });
-  a1.finished.then(() => {
-    card.style.visibility = "";
-    cleanup(false);
-  });
 }
 
 /** Klik biasa (bukan ctrl/cmd/tengah) yang boleh diambil alih animasi. */

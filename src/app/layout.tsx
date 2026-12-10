@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProfile } from "@/lib/content";
 import { vina, inter, mono } from "./fonts";
 import { SiteFooter } from "@/components/site-chrome";
-import { FloatingNav } from "@/components/edition/floating-nav";
+import { TopNav } from "@/components/edition/top-nav";
 import "./globals.css";
 
 /* Kelas .js dipasang sebelum halaman digambar. Efek yang menyembunyikan
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only">
           Lompat ke konten utama
         </a>
-        <FloatingNav first={p.name.split(" ")[0]} />
+        <TopNav first={p.name.split(" ")[0]} email={p.links.email} />
         {children}
         <SiteFooter />
         {/* Lapisan animasi kartu. Hidup di layout supaya tidak hilang

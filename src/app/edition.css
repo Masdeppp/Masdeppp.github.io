@@ -76,7 +76,7 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
    hitam, di atas warna gelap tetap terang. */
 .hero-e__nav {
   position: absolute;
-  inset: 22px 24px auto;
+  inset: 44px 24px auto;
   z-index: 4;
   display: flex;
   align-items: flex-start;
@@ -121,7 +121,7 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 .hero-e__name {
   position: absolute;
   left: 14px;
-  top: 9svh;
+  top: 13svh;
   z-index: 1;
   margin: 0;
   font-family: var(--font-display);
@@ -135,22 +135,25 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   display: block;
   transform: translate(calc(var(--mx) * 14px), calc(var(--p) * -30px + var(--my) * 6px));
 }
-/* Baris peran naik dari balik "topeng" setinggi satu baris. Topengnya
-   sedikit lebih tinggi dari baris (0.92em) supaya huruf kapital Vina
-   Sans tidak terpotong, lalu ditarik ke atas agar baris tetap rapat. */
+/* Baris peran naik dari balik "topeng" setinggi satu baris (0.82em).
+   Topeng dimulai di bawah garis dasar "Deva", jadi kata yang sedang
+   keluar tidak pernah menimpa nama. Glif tertinggi di sini, garis miring
+   Vina Sans, membentang −0.046em s/d 0.741em dari garis dasar; geser
+   −0.09em menaruh rentang itu tepat di tengah barisnya, jadi kata
+   sebelah tidak pernah mengintip ke dalam topeng. */
 .hero-e__rot {
   display: block;
-  height: 0.92em;
-  margin-top: -0.12em;
+  height: 0.82em;
+  margin-top: 0.1em;
   overflow: hidden;
   transform: translate(calc(var(--mx) * 22px), calc(var(--p) * -18px + var(--my) * 8px));
 }
 .hero-e__rl { display: block; transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
-.hero-e__rl > span { display: block; height: 0.92em; line-height: 0.92em; white-space: nowrap; }
+.hero-e__rl > span { position: relative; top: -0.09em; display: block; height: 0.82em; line-height: 0.82em; white-space: nowrap; }
 
 .hero-e__portrait {
   position: absolute;
-  left: 37%;
+  left: 50%;
   bottom: 0;
   z-index: 2;
   height: 88%;
@@ -211,11 +214,11 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   .hero-e__intro { left: auto; right: 24px; top: auto; bottom: 90px; width: min(260px, 40vw); }
 }
 @media (max-width: 600px) {
-  .hero-e__nav { inset: 16px 16px auto; }
+  .hero-e__nav { inset: 28px 16px auto; }
   .hero-e__logo { font-size: 2.4rem; }
   .hero-e__links a { font-size: 1.2rem; }
   .hero-e__name { top: 12svh; font-size: min(42vw, 28svh); }
-  .hero-e__portrait { height: 58%; left: 62%; }
+  .hero-e__portrait { height: 58%; }
   /* Di layar sempit kalimat pembuka akan menimpa potret; isinya toh
      muncul lagi di bagian perkenalan tepat di bawah. */
   .hero-e__intro { display: none; }
@@ -262,10 +265,12 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 /* ============================================================
    KOLEKSI
    ============================================================ */
-.koleksi { background: var(--paper); color: var(--ink); padding-bottom: 12vh; }
+/* overflow-x: clip (bukan hidden) supaya pita yang lebih lebar dari layar
+   terpotong tanpa mematikan sticky di dalamnya. */
+.koleksi { background: var(--paper); color: var(--ink); padding-bottom: 12vh; overflow-x: clip; }
 /* Pergantian hitam → abu terjadi di sini, bukan dengan garis tegas. */
 .koleksi__intro {
-  min-height: 70vh;
+  min-height: 88vh;
   padding: 0 var(--gutter) 6vh;
   display: flex;
   flex-direction: column;
@@ -311,6 +316,8 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 }
 .koleksi__slot {
   --py: 0px;
+  position: relative;
+  z-index: 1; /* di depan tulisan raksasa .pita--latar */
   align-self: flex-start;
   width: var(--sw);
   height: calc(var(--sw) * 10 / 7);
@@ -433,8 +440,29 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
    ANIMASI KARTU → HALAMAN (lihat flight.ts)
    ============================================================ */
 #flight-layer { position: relative; z-index: 90; }
-.flight__panel { position: fixed; inset: 0; z-index: 90; }
-.mcard.flight__card { position: fixed; left: 0; top: 0; z-index: 91; transform-origin: 50% 50%; pointer-events: none; }
+/* Tirai: lapisan gelap yang naik dari bawah menutup layar, lalu terus
+   naik meninggalkan layar setelah halaman berganti. Isinya digeser
+   berlawanan arah supaya tulisan terlihat diam di tempat. */
+.tirai { position: fixed; inset: 0; z-index: 95; overflow: hidden; }
+.tirai__wrap { position: absolute; inset: 0; overflow: hidden; background: var(--night); color: var(--chalk); transform: translateY(100%); }
+.tirai__inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform: translateY(-100%); }
+.tirai__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.28em;
+  margin: 0;
+  padding: 0 var(--gutter);
+  font-size: clamp(2rem, 5vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.tirai__mask { display: inline-block; overflow: hidden; padding: 0.08em 0 0.16em; }
+.tirai__mask > span { display: inline-block; transform: translateY(105%); }
+.tirai__mask--title { font-family: var(--font-display); font-weight: 400; font-size: 1.6em; line-height: 0.8; letter-spacing: -0.03em; color: var(--tirai-accent, var(--lime)); }
 
 /* ============================================================
    HALAMAN PROYEK
@@ -462,6 +490,9 @@ body:has(.proj) .ajak { display: none; }
   --rule: color-mix(in srgb, var(--ink) 25%, transparent);
   --surface: color-mix(in srgb, var(--ink) 7%, transparent);
 }
+/* Kartu di slot sewarna dengan halamannya; bayangan lembut membuatnya
+   tetap terbaca sebagai kartu yang ditaruh di atas halaman. */
+.mcard.is-dock .mcard__face { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22); }
 .mcard.is-dock {
   position: fixed;
   left: 0;
@@ -515,8 +546,6 @@ body:has(.proj) .ajak { display: none; }
 .proj__back { padding: 10px 16px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--bg) 80%, transparent); }
 .proj.is-in .proj__close { opacity: 1; transform: none; }
 .proj.is-in .proj__top { opacity: 1; }
-.proj.is-leaving .proj__close, .proj.is-leaving .proj__top { opacity: 0; transition-duration: 0.15s; }
-.proj.is-leaving main { opacity: 0; transition: opacity 0.2s; }
 
 .proj__hero {
   position: relative;
@@ -636,7 +665,7 @@ body:has(.proj) .ajak { display: none; }
 /* ============================================================
    HALAMAN BIASA (Koleksi lengkap, Prestasi)
    ============================================================ */
-.halaman { max-width: 76rem; margin: 0 auto; padding: 140px var(--gutter) 100px; }
+.halaman { max-width: 76rem; margin: 0 auto; padding: 170px var(--gutter) 100px; }
 .halaman__title { margin-top: 14px; font-family: var(--font-display); font-weight: 400; font-size: clamp(4.4rem, 13vw, 11rem); line-height: 0.76; letter-spacing: -0.03em; }
 .halaman__title em { font-style: normal; opacity: 0.4; }
 .halaman__lede { margin-top: 20px; max-width: 34em; font-size: 1.2rem; font-weight: 500; }
@@ -708,36 +737,82 @@ body:has(.proj) .ajak { display: none; }
 .pita--balik .pita__item::after { color: var(--pink); }
 @keyframes pita { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* ============================================================
-   MENU MENGAMBANG
-   ============================================================ */
-.fnav {
-  position: fixed;
-  bottom: 16px;
+/* Selotip: pita hijau miring yang menyeberangi gradasi Tentang → Koleksi.
+   margin-block auto menaruhnya di tengah ruang kosong di atas judul. */
+.pita--selotip {
+  margin: auto calc(-1 * var(--gutter) - 6vw);
+  padding: 0.14em 0 0.3em;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: clamp(2.4rem, 5.4vw, 4.8rem);
+  rotate: -3deg;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+.pita--selotip .pita__set { align-items: center; }
+.pita--selotip .pita__item { font-size: 1em; }
+.pita--selotip .pita__item::after { color: var(--ink); }
+.pita__tag {
+  margin: 0.06em 0.5em 0 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Latar: tulisan raksasa di belakang kartu. Lapisannya selebar layar dan
+   setinggi panggung koleksi; isinya menempel di tengah layar selama kartu
+   lewat, lalu ikut tergulir pergi di akhir koleksi. */
+.pita.pita--latar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   left: 50%;
-  z-index: 50;
+  z-index: 0;
+  width: 100vw;
+  margin: 0 0 0 -50vw;
+  pointer-events: none;
+}
+.pita__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
-  font-size: 0.98rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  transform: translateX(-50%);
-  transition: opacity 0.3s, transform 0.3s var(--ease-out);
+  overflow: hidden;
 }
-.fnav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--radius-pill); color: var(--ink); }
-.fnav a:hover { background: rgba(13, 13, 13, 0.07); }
-.fnav__logo { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; letter-spacing: -0.01em; text-transform: none; background: var(--ink); color: #fff !important; }
-.fnav__logo:hover { background: var(--ink) !important; }
-.fnav.is-hidden { opacity: 0; transform: translate(-50%, 18px); pointer-events: none; }
-body.has-dock .fnav, body:has(.proj) .fnav { display: none; }
-@media (max-width: 380px) { .fnav a:not(.fnav__logo):nth-child(n + 4) { display: none; } }
+.pita--latar .pita__item { font-size: clamp(9rem, 21vw, 19rem); line-height: 0.8; letter-spacing: -0.03em; color: var(--ink); }
+.pita--latar .pita__item::after { margin-left: 0.4em; line-height: 2.2; color: var(--ink); }
+
+/* ============================================================
+   MENU ATAS (halaman biasa) — sama dengan menu di sampul
+   ============================================================ */
+.topnav {
+  position: absolute;
+  inset: 44px 24px auto;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--ink);
+}
+.topnav__logo { font-family: var(--font-display); font-size: 3rem; line-height: 0.8; letter-spacing: -0.02em; color: inherit; }
+.topnav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.topnav__links a { color: inherit; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
+@media (max-width: 900px) { .topnav__links a:not(.topnav__talk) { display: none; } }
+@media (max-width: 600px) {
+  .topnav { inset: 28px 16px auto; }
+  .topnav__logo { font-size: 2.4rem; }
+  .topnav__links a { font-size: 1.2rem; }
+}
 
 /* ============================================================
    PENUTUP — AYO NGOBROL
@@ -758,6 +833,9 @@ body.has-dock .fnav, body:has(.proj) .fnav { display: none; }
   .pita__track { animation: none; width: auto; flex-wrap: wrap; padding: 0 var(--gutter); }
   .pita__set + .pita__set { display: none; }
   .pita__set { flex-wrap: wrap; }
+  /* Selotip dan latar tetap satu baris; cukup berhenti bergeser. */
+  .pita--selotip .pita__track, .pita--latar .pita__track { width: max-content; flex-wrap: nowrap; padding: 0; }
+  .pita--selotip .pita__set, .pita--latar .pita__set { flex-wrap: nowrap; }
   .hero-e__stage { transform: none; border-radius: 0; }
   .hero-e__big, .hero-e__rot, .hero-e__portrait { transform: none; }
   .koleksi__slot { --py: 0px; }

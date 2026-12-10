@@ -8,6 +8,7 @@ import { Hero } from "@/components/edition/hero";
 import { Statement } from "@/components/edition/statement";
 import { Collection } from "@/components/edition/collection";
 import { ModelCard } from "@/components/edition/model-card";
+import { Pita } from "@/components/edition/pita";
 
 /* Tiap kartu menempati barisnya sendiri. Posisi mendatar (pusat kartu,
    persen lebar), kecepatan parallax, dan kemiringan bergiliran supaya
@@ -24,6 +25,10 @@ export default function Home() {
   const gold = cards.find((c) => c.kind === "gold")!;
   const now = getNow();
   const skills = getSkills();
+  // Pita skill disebar: kelompok pertama menyeberangi gradasi Tentang →
+  // Koleksi, kelompok kedua jadi tulisan raksasa di belakang kartu, sisanya
+  // tetap di Toolbox.
+  const [tape, backdrop, ...rest] = skills.groups;
 
   return (
     <main id="main">
@@ -39,12 +44,14 @@ export default function Home() {
 
       <section className="koleksi" id="koleksi" aria-label="Koleksi proyek">
         <div className="koleksi__intro">
+          {tape && <Pita group={tape} variant="selotip" />}
           <p className="eyebrow">(KOLEKSI) — 02</p>
           <p className="koleksi__lede">
             Tiap proyek adalah satu kartu: masalah, data, label, metrik. Kumpulkan semuanya untuk membuka kartu emas.
           </p>
         </div>
         <Collection goldId={gold.id} total={cards.length - 1}>
+          {backdrop && <Pita group={backdrop} variant="latar" />}
           {cards.map((c, i) => (
             <div
               key={c.id}
@@ -100,9 +107,8 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* Toolbox sebagai pita teks yang bergeser ke samping, satu pita per
-          kelompok. Pita itu hiasan (aria-hidden); daftar lengkapnya ada
-          untuk pembaca layar di <ul className="sr-only">. */}
+      {/* Toolbox: pita skill yang tersisa. Semua pita hiasan (aria-hidden);
+          daftar lengkap semua kelompok ada di <ul className="sr-only">. */}
       <section className="toolbox" aria-labelledby="toolbox-t">
         <p className="eyebrow toolbox__eyebrow" id="toolbox-t">
           (TOOLBOX)
@@ -117,27 +123,8 @@ export default function Home() {
             ))
           )}
         </ul>
-        {skills.groups.map((g, gi) => (
-          <div
-            key={g.name}
-            className={`pita${gi % 2 ? " pita--balik" : ""}`}
-            aria-hidden="true"
-            style={{ "--pita-dur": `${Math.max(30, g.items.length * 7)}s` } as CSSProperties}
-          >
-            <span className="pita__label">{g.name}</span>
-            <div className="pita__track">
-              {[0, 1].map((copy) => (
-                <div className="pita__set" key={copy}>
-                  {g.items.map((s) => (
-                    <span className="pita__item" key={s.name}>
-                      {s.name}
-                      <sup>{SKILL_LEVEL_LABEL[s.level]}</sup>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+        {rest.map((g, gi) => (
+          <Pita key={g.name} group={g} reverse={gi % 2 === 1} />
         ))}
       </section>
     </main>

@@ -126,7 +126,7 @@ export function Hero({
           <span className="hero-e__big">{first}</span>
           <span className="sr-only">, machine learning engineer dan web developer</span>
           <span className="hero-e__rot" aria-hidden="true">
-            <span className="hero-e__rl" style={{ transform: `translateY(${-role * 0.92}em)` }}>
+            <span className="hero-e__rl" style={{ transform: `translateY(${-role * 0.82}em)` }}>
               {ROLES.map((x) => (
                 <span key={x.word}>{x.word}</span>
               ))}

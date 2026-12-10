@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { launch, pendingReturn, plainClick, reducedMotion, returnTo } from "./flight";
+import { land, launch, pendingReturn, plainClick, reducedMotion } from "./flight";
 
 /**
  * KOLEKSI — kartu berbaris zig-zag dengan parallax vertikal.
@@ -12,8 +12,8 @@ import { launch, pendingReturn, plainClick, reducedMotion, returnTo } from "./fl
  * - Daftar yang sudah terkumpul disimpan di localStorage, jadi kunjungan
  *   berikutnya melanjutkan koleksi yang sama.
  * - Kartu emas terkunci sampai semua kartu lain terkumpul.
- * - Klik kartu yang sudah terbuka → kartu terbang ke slot dan warnanya
- *   meluas jadi halaman proyek (lihat flight.ts).
+ * - Klik kartu yang sudah terbuka → tirai naik menutup layar, halaman
+ *   proyek dipasang di baliknya, lalu tirai pergi (lihat flight.ts).
  */
 
 export const STORE_KEY = "koleksi:v1";
@@ -146,7 +146,7 @@ export function Collection({
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerout", leave);
 
-    // Klik: kartu tertutup → dibalik dulu; terbuka → terbang ke halamannya.
+    // Klik: kartu tertutup → dibalik dulu; terbuka → tirai ke halamannya.
     const click = (e: MouseEvent) => {
       const card = (e.target as HTMLElement).closest<HTMLElement>(".mcard");
       if (!card) return;
@@ -165,17 +165,16 @@ export function Collection({
     };
     el.addEventListener("click", click, true);
 
-    // Pulang dari halaman proyek: gulir ke kartunya, lalu kartu terbang balik.
+    // Pulang dari halaman proyek: selagi tirai masih menutup layar, gulir
+    // ke kartu yang tadi dibuka, lalu beri tahu tirai bahwa beranda siap.
     const back = pendingReturn();
     const target = back ? el.querySelector<HTMLElement>(`[data-card="${back}"]`) : null;
     if (target) {
       const r = target.getBoundingClientRect();
       window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
-      paint();
-      requestAnimationFrame(() => returnTo(target));
-    } else {
-      paint();
     }
+    paint();
+    if (back) requestAnimationFrame(() => land());
 
     return () => {
       window.removeEventListener("scroll", ask);

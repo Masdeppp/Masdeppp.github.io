@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { launch, plainClick, reducedMotion } from "./flight";
 
-/** Grid kartu sederhana untuk /work: semua kartu terbuka, klik = terbang. */
+/** Grid kartu sederhana untuk /work: semua kartu terbuka, klik = tirai ke halamannya. */
 export function CardGrid({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const router = useRouter();

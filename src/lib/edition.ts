@@ -105,11 +105,6 @@ export function getHeadlineStats(): Array<{ value: string; label: string }> {
   if (certs > 0) stats.push({ value: String(certs), label: "sertifikat kursus" });
 
   const work = getAllWork();
-  const firstMetric = work.find((w) => w.frontmatter.metrics.length > 0)?.frontmatter.metrics[0];
-  if (firstMetric) {
-    stats.push({ value: firstMetric.value, label: (firstMetric.note ?? firstMetric.label).toLowerCase() });
-  }
-
   stats.push({ value: String(work.length), label: "proyek di koleksi" });
   return stats;
 }
