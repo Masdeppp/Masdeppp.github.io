@@ -94,8 +94,8 @@
      Kartu 280×400. Di slot, kartu diperkecil jadi 60% (168×240) dan
      diparkir di (24px, 24px). Translasinya dihitung dari pusat kartu:
      pusat slot (108, 144) − pusat kartu (140, 200) = (−32, −56).
-     flight.ts membaca --dock-transform sebagai titik akhir kartu yang
-     terbang, jadi animasi dan halaman selalu cocok. */
+     flight.ts membaca posisi kartu slot dari elemennya sendiri, jadi
+     animasi dan halaman selalu cocok. */
   --card-w: 280px;
   --card-h: 400px;
   --dock-transform: translate(-32px, -56px) rotate(-4deg) scale(0.6);

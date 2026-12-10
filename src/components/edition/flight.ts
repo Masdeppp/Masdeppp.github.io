@@ -5,7 +5,8 @@
  *
  * Buka kartu:
  *   1. Salinan kartu diangkat ke lapisan teratas dan membesar ke tengah
- *      layar, sementara tirai gelap naik di belakangnya.
+ *      layar, sementara tirai naik di belakangnya. Warna tirai adalah
+ *      pasangan kontras kartunya (CARD_COLORS[..].tirai).
  *   2. Saat tirai menutup penuh, router pindah halaman. Halaman tujuan
  *      menggambar kartu yang sama di slot kiri atas (--dock-transform),
  *      menyembunyikannya, lalu memanggil land(kartuSlot).
@@ -48,20 +49,25 @@ const place = (x: number, y: number, rot: number, s: number) =>
 
 /**
  * Posisi kartu di layar, sebagai transform untuk salinan 280×400 yang
- * diletakkan di (0, 0) dengan titik putar di tengah. Kartu slot halaman
- * proyek memakai --dock-transform apa adanya; kartu lain dibangun ulang
- * dari pusatnya, skalanya (CSS `scale`, dipakai koleksi) dan kemiringan
- * slotnya.
+ * diletakkan di (0, 0) dengan titik putar di tengah: pusatnya dari
+ * kotak di layar, skala dan kemiringannya dari kartu itu sendiri — kartu
+ * slot memakai transform (--dock-transform), kartu koleksi memakai CSS
+ * `scale` di dalam slot yang dimiringkan.
  */
 function placeOf(card: HTMLElement): string | null {
-  if (card.classList.contains("is-dock")) {
-    return getComputedStyle(document.documentElement).getPropertyValue("--dock-transform").trim() || null;
-  }
   const r = card.getBoundingClientRect();
   if (!r.width) return null;
-  const k = parseFloat(getComputedStyle(card).scale) || 1;
-  const rot = Number(card.closest<HTMLElement>("[data-rot]")?.dataset.rot) || 0;
-  return place(r.left + r.width / 2 - card.offsetWidth / 2, r.top + r.height / 2 - card.offsetHeight / 2, rot, k);
+  let s: number;
+  let rot: number;
+  if (card.classList.contains("is-dock")) {
+    const m = new DOMMatrix(getComputedStyle(card).transform);
+    s = Math.hypot(m.a, m.b);
+    rot = +((Math.atan2(m.b, m.a) * 180) / Math.PI).toFixed(3);
+  } else {
+    s = parseFloat(getComputedStyle(card).scale) || 1;
+    rot = Number(card.closest<HTMLElement>("[data-rot]")?.dataset.rot) || 0;
+  }
+  return place(r.left + r.width / 2 - card.offsetWidth / 2, r.top + r.height / 2 - card.offsetHeight / 2, rot, s);
 }
 
 /** Tengah layar, tegak, setinggi ±72% layar (dibatasi lebar layar). */
@@ -84,12 +90,14 @@ function lift(card: HTMLElement, from: string, into: HTMLElement) {
   return fly;
 }
 
-function curtain() {
+/** Tirai berwarna pasangan kartunya (data-tirai), kalau ada. */
+function curtain(tint?: string) {
   const root = document.createElement("div");
   root.className = "tirai";
   root.setAttribute("aria-hidden", "true");
   const wrap = document.createElement("div");
   wrap.className = "tirai__wrap";
+  if (tint) wrap.style.background = tint;
   root.append(wrap);
   return { root, wrap };
 }
@@ -106,7 +114,7 @@ function travel(card: HTMLElement | null, href: string, router: Router, before?:
   if (!l) return false;
   active = true;
 
-  const { root, wrap } = curtain();
+  const { root, wrap } = curtain(card?.dataset.tirai);
   l.append(root);
   const from = card ? placeOf(card) : null;
   let fly: HTMLElement | null = null;

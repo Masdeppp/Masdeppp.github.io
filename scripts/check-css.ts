@@ -34,6 +34,7 @@ const EXTERNAL = new Set([
   "--sw",   // lebar slot kartu, di-set pada .koleksi__stage
   "--pita-dur", // lama satu putaran pita toolbox, page.tsx
   "--len",  // panjang judul kartu, untuk menyesuaikan ukuran huruf
+  "--side", // ruang kiri-kanan judul raksasa, di-set pada .proj__hero
 ]);
 
 const tokensCss = fs.readFileSync(path.join(DIR, "tokens.css"), "utf8");

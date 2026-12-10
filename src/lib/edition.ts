@@ -10,14 +10,20 @@ import { getAllWork, STATUS_LABEL, type WorkEntry } from "./work";
  * satu file MDX: kartunya ikut muncul, lengkap dengan warna dan visual.
  */
 
+/**
+ * bg/ink: warna kartu dan halamannya. tirai: latar saat kartu terbang —
+ * warna lain dari palet yang kontras dengan kartunya (bukan hitam, bukan
+ * warna kartu itu sendiri), supaya perpindahan abu → tirai → halaman
+ * terasa sebagai satu rangkaian warna.
+ */
 export const CARD_COLORS = {
-  lime: { bg: "#c8f53a", ink: "#10140a" },
-  orange: { bg: "#ff8a3d", ink: "#1d0d02" },
-  pink: { bg: "#ff8fc2", ink: "#1d0b15" },
-  blue: { bg: "#6f8cff", ink: "#060a22" },
-  cream: { bg: "#efe8da", ink: "#1a1712" },
-  night: { bg: "#121212", ink: "#f2f2ee" },
-  gold: { bg: "#d7a331", ink: "#2a1c00" },
+  lime: { bg: "#c8f53a", ink: "#10140a", tirai: "#ff8fc2" },
+  orange: { bg: "#ff8a3d", ink: "#1d0d02", tirai: "#6f8cff" },
+  pink: { bg: "#ff8fc2", ink: "#1d0b15", tirai: "#c8f53a" },
+  blue: { bg: "#6f8cff", ink: "#060a22", tirai: "#ff8a3d" },
+  cream: { bg: "#efe8da", ink: "#1a1712", tirai: "#6f8cff" },
+  night: { bg: "#121212", ink: "#f2f2ee", tirai: "#c8f53a" },
+  gold: { bg: "#d7a331", ink: "#2a1c00", tirai: "#6f8cff" },
 } as const;
 
 export type CardColor = keyof typeof CARD_COLORS;
