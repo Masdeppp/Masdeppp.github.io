@@ -38,6 +38,8 @@ const EXTERNAL = new Set([
   "--rim-top",    // tepian kartu (atas), di-set pada .mcard__face
   "--rim-bottom", // tepian kartu (bawah), di-set pada .mcard__face
   "--tirai",      // warna dasar kartu untuk tirai, di-set flight.ts
+  "--ks",         // skala kartu di kipas footer, di-set pada .kipas
+  "--r",          // kemiringan tiap kartu di kipas, site-chrome.tsx
 ]);
 
 const tokensCss = fs.readFileSync(path.join(DIR, "tokens.css"), "utf8");

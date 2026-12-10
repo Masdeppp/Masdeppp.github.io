@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { launch, plainClick, reducedMotion } from "./flight";
 
-/** Grid kartu sederhana untuk /work: semua kartu terbuka, klik = kartu terbang ke halamannya. */
-export function CardGrid({ children }: { children: ReactNode }) {
+/** Wadah kartu terbuka (grid /work, kipas di footer): klik = kartu terbang ke halamannya. */
+export function CardGrid({ children, className = "kartu-grid" }: { children: ReactNode; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -44,7 +44,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
   }, [router]);
 
   return (
-    <div className="kartu-grid" ref={host}>
+    <div className={className} ref={host}>
       {children}
     </div>
   );

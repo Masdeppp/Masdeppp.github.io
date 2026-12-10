@@ -166,6 +166,9 @@ function travel(card: HTMLElement | null, href: string, router: Router, before?:
     .finally(() => {
       root.remove();
       fly?.remove();
+      // Kartu asal yang tetap ada setelah pindah halaman (kipas di footer
+      // hidup di layout) harus muncul lagi.
+      card?.style.removeProperty("visibility");
       active = false;
       window.dispatchEvent(new Event(SETTLED));
     });
