@@ -21,12 +21,12 @@ export default function Achievements() {
   const { items } = getAchievements();
 
   return (
-    <main id="main" className="section container">
-      <p className="sticker">Achievements</p>
-      <h1 style={{ marginTop: "var(--s-5)", fontSize: "var(--t-2xl)" }}>
-        Sertifikasi & Pencapaian
+    <main id="main" className="halaman">
+      <p className="eyebrow">(PRESTASI)</p>
+      <h1 className="halaman__title">
+        SERTIFIKASI <em>&amp; pencapaian</em>
       </h1>
-      <p className="prose" style={{ marginTop: "var(--s-5)" }}>
+      <p className="halaman__lede">
         Setiap entri punya tautan verifikasi resmi dari penerbitnya — bukan
         salinan PDF. Silakan diperiksa.
       </p>

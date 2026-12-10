@@ -15,18 +15,22 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DIR = path.join(process.cwd(), "src", "app");
-const FILES = ["tokens.css", "globals.css", "components.css"];
+const FILES = ["tokens.css", "globals.css", "components.css", "edition.css"];
 
 // Token yang memang berasal dari luar tokens.css.
 const EXTERNAL = new Set([
-  "--font-display-loaded",
-  "--font-body-loaded",
+  // Dari next/font (src/app/fonts.ts).
+  "--font-anton",
+  "--font-inter-tight",
+  "--font-serif",
   "--font-mono-loaded",
-  "--card-accent", // di-set per komponen lewat kelas .work-card--*
-  "--card-bg",     // idem
-  "--card-chip",   // idem — isi chip di dalam kartu
-  "--card-sticker",// idem — isi stiker domain di pojok kartu
-  "--band",        // di-set per kartu untuk pita warna
+  // Di-set per elemen oleh komponen (inline style atau JavaScript).
+  "--p",    // progres scroll sampul, hero.tsx
+  "--mx",   // posisi kursor (sampul & kilau kartu)
+  "--my",
+  "--py",   // geser parallax kartu, collection.tsx
+  "--rot",  // kemiringan kartu di koleksi, page.tsx
+  "--len",  // panjang judul kartu, untuk menyesuaikan ukuran huruf
 ]);
 
 const tokensCss = fs.readFileSync(path.join(DIR, "tokens.css"), "utf8");

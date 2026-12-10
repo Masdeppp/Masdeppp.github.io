@@ -240,6 +240,19 @@ export const workFrontmatterSchema = z.object({
   }),
   cover: z.string().optional(),
   gallery: z.array(z.string()).optional(),
+  /**
+   * Tampilan kartu koleksi di beranda. SEMUANYA opsional: kalau tidak
+   * diisi, judul kartu diambil dari `title` (bagian sebelum " - "),
+   * warna dari urutan proyek, dan visual dari domain. Isi hanya kalau
+   * hasil otomatisnya kurang pas, misalnya judul yang terlalu panjang.
+   */
+  card: z
+    .object({
+      title: z.string().max(18, "Judul kartu maksimal 18 karakter").optional(),
+      color: z.enum(["lime", "pink", "orange", "blue", "cream"]).optional(),
+      visual: z.enum(["graph", "matrix", "radial", "bars", "bids"]).optional(),
+    })
+    .optional(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;

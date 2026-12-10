@@ -1,63 +1,49 @@
-import Link from "next/link";
 import { getProfile } from "@/lib/content";
-import { ThemeToggle } from "./theme-toggle";
 
-/** Navigasi utama. Sticky, tenang, tanpa efek berlebihan. */
-export function SiteNav() {
-  const p = getProfile();
+/** Teks konten yang masih placeholder ("TODO ...") tidak ditampilkan. */
+const filled = (s: string | undefined) => !!s && !/TODO/i.test(s);
 
-  return (
-    <header className="site-nav">
-      <nav className="container site-nav__inner" aria-label="Navigasi utama">
-        <Link href="/" className="site-nav__name">
-          {p.name}
-        </Link>
-
-        <div className="site-nav__right">
-          <ul className="site-nav__links">
-            <li><Link href="/work">Work</Link></li>
-            <li><Link href="/journey">Journey</Link></li>
-            <li><Link href="/achievements">Achievements</Link></li>
-          </ul>
-          <ThemeToggle />
-        </div>
-      </nav>
-    </header>
-  );
-}
-
+/**
+ * Penutup semua halaman: ajakan menghubungi dalam huruf raksasa.
+ * Tautan yang masih placeholder tidak ditampilkan — lebih baik tidak
+ * ada daripada mengarah ke tempat yang salah.
+ */
 export function SiteFooter() {
   const p = getProfile();
   const links: Array<[string, string]> = [
-    ["Email", `mailto:${p.links.email}`],
-    ["LinkedIn", p.links.linkedin],
     ["GitHub", p.links.github],
+    ["LinkedIn", p.links.linkedin],
   ];
 
   return (
-    <footer className="site-footer">
-      <div className="container">
-        <p className="prose" style={{ color: "var(--text-secondary)" }}>
-          {p.seeking}
-        </p>
-
-        <ul className="site-nav__links" style={{ marginTop: "var(--s-5)" }}>
-          {links
-            // Link yang masih placeholder tidak ditampilkan — lebih baik
-            // tidak ada daripada mengarah ke tempat yang salah.
-            .filter(([, href]) => href.startsWith("http") || href.startsWith("mailto:"))
-            .map(([label, href]) => (
-              <li key={label}>
-                <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-                  {label}
-                </a>
-              </li>
-            ))}
-        </ul>
-
-        <p className="label" style={{ marginTop: "var(--s-6)" }}>
+    <footer className="ajak" id="kontak">
+      <p className="eyebrow">(KONTAK)</p>
+      <p className="ajak__big" aria-hidden="true">
+        AYO
+        <br />
+        NGOBROL
+      </p>
+      <h2 className="sr-only">Kontak</h2>
+      {filled(p.seeking) && <p className="ajak__note">{p.seeking}</p>}
+      <div className="ajak__cta">
+        <a className="btn-e btn-e--solid" href={`mailto:${p.links.email}`}>
+          Kirim email ↗
+        </a>
+        {links
+          .filter(([, href]) => href.startsWith("http"))
+          .map(([label, href]) => (
+            <a key={label} className="btn-e" href={href} target="_blank" rel="noreferrer">
+              {label} ↗
+            </a>
+          ))}
+      </div>
+      <div className="ajak__base">
+        <span>
+          ©{new Date().getFullYear()} {p.name}
+        </span>
+        <span>
           {p.location.city}, {p.location.country}
-        </p>
+        </span>
       </div>
     </footer>
   );
