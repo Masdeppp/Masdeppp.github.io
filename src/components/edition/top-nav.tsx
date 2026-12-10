@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { Roll } from "./hero";
-import { Brand } from "./brand";
+import { Brand, useCompact } from "./brand";
 import { plainClick, turn } from "./flight";
 
 /**
@@ -16,6 +16,7 @@ import { plainClick, turn } from "./flight";
 export function TopNav({ first, email }: { first: string; email: string }) {
   const path = usePathname();
   const router = useRouter();
+  const compact = useCompact();
   if (path === "/") return null;
 
   // Pindah halaman lewat turn(): halaman tujuan naik menutupi halaman ini.
@@ -26,7 +27,8 @@ export function TopNav({ first, email }: { first: string; email: string }) {
 
   return (
     <nav className="topnav" aria-label="Navigation">
-      <Link href="/" className="topnav__logo" onClick={(e) => go(e, "/")}>
+      {/* Logo melayang: ikut saat digulir dan berganti jadi tanda d. */}
+      <Link href="/" className={`float-logo topnav__logo${compact ? " is-compact" : ""}`} onClick={(e) => go(e, "/")}>
         <Brand name={first} />
       </Link>
       <div className="topnav__links">

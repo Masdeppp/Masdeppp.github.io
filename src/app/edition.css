@@ -39,15 +39,39 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s ease;
   pointer-events: none;
 }
-a:hover > .brand .brand__word > span, a:focus-visible > .brand .brand__word > span {
+a:hover > .brand .brand__word > span, a:focus-visible > .brand .brand__word > span, .is-compact > .brand .brand__word > span {
   transform: translateY(-0.9em);
   opacity: 0;
   transition-delay: calc(var(--i) * 45ms), calc(var(--i) * 45ms + 60ms);
 }
-a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
+a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark, .is-compact > .brand .brand__mark {
   opacity: 1;
   transform: perspective(320px) rotateY(0deg) scale(1);
   transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.5, 1) 0.16s, opacity 0.2s ease 0.16s;
+}
+
+/* LOGO MELAYANG: menempel di pojok kiri atas selama halaman digulir.
+   Di puncak halaman tampil "deva"; setelah digulir sedikit (.is-compact,
+   brand.tsx useCompact) berganti jadi tanda d, sedikit mengecil, dan naik
+   sejajar bilah judul koleksi yang juga menempel di atas. */
+.float-logo {
+  position: fixed;
+  top: 44px;
+  left: 24px;
+  z-index: 40;
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.float-logo.is-compact { transform: translateY(-24px) scale(0.86); }
+.float-logo.is-compact:hover .brand__mark { transform: perspective(320px) rotate(-10deg) scale(1.08); transition-delay: 0s; }
+/* Di sampul: putih + "difference" seperti menunya, jadi terbaca di atas
+   gradasi terang, bagian gelap, maupun kartu. */
+.hero-e__logo.float-logo { color: #fff; mix-blend-mode: difference; }
+/* Halaman kartu memakai pojok kiri atas untuk slot kartu. */
+body.has-dock .float-logo, body:has(.proj) .float-logo { display: none; }
+@media (max-width: 600px) {
+  .float-logo { top: 28px; left: 16px; }
+  .float-logo.is-compact { transform: translateY(-4px) scale(0.86); }
 }
 
 .btn-e {
@@ -118,7 +142,7 @@ a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
   letter-spacing: -0.02em;
   color: inherit;
 }
-.hero-e__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.hero-e__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; margin-left: auto; }
 .hero-e__links a {
   position: relative;
   display: inline-flex;
@@ -321,7 +345,8 @@ a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
   justify-content: space-between;
   gap: 16px;
   min-height: 78px;
-  padding: 0 var(--gutter);
+  /* Kiri diberi ruang untuk logo melayang (tanda d) yang sejajar bilah ini. */
+  padding: 0 var(--gutter) 0 max(var(--gutter), 96px);
   background: var(--paper);
 }
 .koleksi__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 3.3rem; line-height: 0.8; letter-spacing: -0.02em; white-space: nowrap; }
@@ -363,6 +388,7 @@ a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
 .koleksi__slot.koleksi__slot--gold { margin-top: 16vh; }
 
 @media (max-width: 760px) {
+  .koleksi__bar { padding-left: max(var(--gutter), 64px); }
   .koleksi__hint { display: none; }
   .koleksi__title { font-size: 1.8rem; }
   .koleksi__title em { display: none; }
@@ -829,7 +855,7 @@ body:has(.proj) .ajak { display: none; }
   color: var(--ink);
 }
 .topnav__logo { font-family: var(--font-display); font-size: 3rem; line-height: 0.8; letter-spacing: -0.02em; color: inherit; }
-.topnav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.topnav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; margin-left: auto; }
 .topnav__links a { color: inherit; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
 @media (max-width: 900px) { .topnav__links a:not(.topnav__talk) { display: none; } }
@@ -887,5 +913,7 @@ body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
   .koleksi__slot { --py: 0px; }
   /* Logo tetap berganti, tapi cukup memudar tanpa bergerak. */
   .brand__word > span, .brand__mark,
-  a:hover > .brand .brand__word > span, a:hover > .brand .brand__mark { transform: none; transition: opacity 0.2s ease; }
+  a:hover > .brand .brand__word > span, a:hover > .brand .brand__mark,
+  .is-compact > .brand .brand__word > span, .is-compact > .brand .brand__mark { transform: none; transition: opacity 0.2s ease; }
+  .float-logo { transition: none; }
 }

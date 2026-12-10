@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { glideTo, plainClick, reducedMotion, turn } from "./flight";
-import { Brand } from "./brand";
+import { Brand, useCompact } from "./brand";
 
 
 /**
@@ -53,6 +53,7 @@ export function Hero({
 }) {
   const [role, setRole] = useState(0);
   const router = useRouter();
+  const compact = useCompact();
   const wrap = useRef<HTMLElement>(null);
 
   // Menu: tautan di halaman yang sama digulir halus; pindah halaman lewat
@@ -121,9 +122,6 @@ export function Hero({
     <section className="hero-e" ref={wrap} aria-label="Intro">
       <div className="hero-e__stage" ref={stage} data-role={role}>
         <nav className="hero-e__nav" aria-label="Main navigation">
-          <a className="hero-e__logo" href="#main" aria-label={`${first}, back to top`} onClick={(e) => glide(e, () => 0)}>
-            <Brand name={first} />
-          </a>
           <div className="hero-e__links">
             <a href="#collection" onClick={(e) => glide(e, () => document.getElementById("collection"))}>
               <Roll>Collection</Roll>
@@ -194,6 +192,17 @@ export function Hero({
           ))}
         </div>
       </div>
+
+      {/* Logo melayang di luar panggung (panggungnya di-transform saat
+          digulir, jadi fixed di dalamnya tidak akan menempel ke layar). */}
+      <a
+        className={`float-logo hero-e__logo${compact ? " is-compact" : ""}`}
+        href="#main"
+        aria-label={`${first}, back to top`}
+        onClick={(e) => glide(e, () => 0)}
+      >
+        <Brand name={first} />
+      </a>
     </section>
   );
 }

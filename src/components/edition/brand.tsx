@@ -1,4 +1,6 @@
-import { useId, type CSSProperties } from "react";
+"use client";
+
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
 /**
  * LOGO — tulisan "deva" di pojok kiri atas.
@@ -11,6 +13,10 @@ import { useId, type CSSProperties } from "react";
  * gantungannya), dengan huruf "d" dilubangi di tengah. Batang "d"-nya miring
  * seperti garis miring di /ML, /NLP, /Web, /Data. Warnanya currentColor,
  * jadi ikut blend "difference" di menu sampul.
+ *
+ * Logo ini melayang (position: fixed, .float-logo) dan ikut saat halaman
+ * digulir. Begitu digulir sedikit (useCompact), tautannya mendapat
+ * .is-compact: tulisan "deva" berganti jadi logo d, seperti saat disentuh.
  */
 export function Brand({ name }: { name: string }) {
   // useId berisi karakter yang tidak aman di url(#...), jadi dibersihkan.
@@ -41,4 +47,26 @@ export function Brand({ name }: { name: string }) {
       <span className="sr-only">{word}</span>
     </span>
   );
+}
+
+/** true setelah halaman digulir melewati `px` piksel: logo berganti jadi tanda d. */
+export function useCompact(px = 80) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      setOn(window.scrollY > px);
+    };
+    const ask = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", ask, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", ask);
+      cancelAnimationFrame(raf);
+    };
+  }, [px]);
+  return on;
 }
