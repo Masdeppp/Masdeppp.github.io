@@ -800,7 +800,7 @@ body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
 .ajak__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12vh; font-family: var(--font-mono); font-size: 0.8rem; opacity: 0.7; }
 .ajak__main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4vw; }
 
-/* Kipas kartu di samping "Let's talk": enam kartu koleksi berputar dari
+/* Kipas kartu di samping "Let’s talk": kartu-kartu koleksi berputar dari
    satu titik di bawahnya, seperti kartu di tangan. Kartu 280×400 diperkecil
    lewat --ks; arahkan kursor dan kartunya terangkat dari kipas. */
 .kipas { --ks: 0.78; position: relative; height: calc(400px * var(--ks) * 1.1); }

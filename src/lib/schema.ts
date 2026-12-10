@@ -249,8 +249,8 @@ export const workFrontmatterSchema = z.object({
   card: z
     .object({
       title: z.string().max(18, "Judul kartu maksimal 18 karakter").optional(),
-      color: z.enum(["lime", "pink", "orange", "blue", "cream"]).optional(),
-      visual: z.enum(["graph", "matrix", "radial", "bars", "bids"]).optional(),
+      color: z.enum(["lime", "pink", "orange", "blue", "cream", "mint"]).optional(),
+      visual: z.enum(["graph", "matrix", "radial", "bars", "bids", "gauge"]).optional(),
     })
     .optional(),
 });

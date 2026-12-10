@@ -107,6 +107,43 @@ function Bids({ ink }: { ink: string }) {
   );
 }
 
+/**
+ * Moneytoring: meteran Safe-to-Spend (busur yang terisi sebagian) dan
+ * deretan hari menuju gajian di bawahnya.
+ */
+function Gauge({ ink }: { ink: string }) {
+  const cx = 101;
+  const cy = 88;
+  const R = 62;
+  const at = (f: number, r: number) => {
+    const a = Math.PI * (1 + f);
+    return [r1(cx + Math.cos(a) * r), r1(cy + Math.sin(a) * r)] as const;
+  };
+  const fill = 0.64;
+  const [ex, ey] = at(fill, R);
+  const [nx, ny] = at(fill, R - 22);
+  const days = 14;
+  const gone = 5;
+  const step = 11;
+  const x0 = cx - ((days - 1) * step) / 2;
+  return (
+    <>
+      <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} fill="none" stroke={ink} strokeOpacity={0.22} strokeWidth={11} strokeLinecap="round" />
+      <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${ex} ${ey}`} fill="none" stroke={ink} strokeWidth={11} strokeLinecap="round" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const [x1, y1] = at(i / 10, R - 13);
+        const [x2, y2] = at(i / 10, R - (i % 5 ? 17 : 21));
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={1.5} strokeOpacity={0.6} />;
+      })}
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={ink} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={6} fill={ink} />
+      {Array.from({ length: days }, (_, i) => (
+        <rect key={`d${i}`} x={r1(x0 + i * step - 3.5)} y={106} width={7} height={7} rx={2} fill={ink} opacity={i < gone ? 1 : 0.28} />
+      ))}
+    </>
+  );
+}
+
 function Star({ ink }: { ink: string }) {
   return (
     <>
@@ -120,7 +157,7 @@ function Star({ ink }: { ink: string }) {
   );
 }
 
-const MAP = { face: Face, graph: Graph, matrix: Matrix, radial: Radial, bars: Bars, bids: Bids, star: Star };
+const MAP = { face: Face, graph: Graph, matrix: Matrix, radial: Radial, bars: Bars, bids: Bids, gauge: Gauge, star: Star };
 
 export function CardMedia({ visual, ink, fit = "meet" }: { visual: CardVisual; ink: string; fit?: "meet" | "slice" }) {
   const Shape = MAP[visual];

@@ -17,12 +17,14 @@ export const CARD_COLORS = {
   pink: { bg: "#ff8fc2", ink: "#1d0b15" },
   blue: { bg: "#6f8cff", ink: "#060a22" },
   cream: { bg: "#efe8da", ink: "#1a1712" },
+  // Hijau brand Moneytoring sendiri (brand/300 dan brand/950 di DESIGN.md-nya).
+  mint: { bg: "#5fd8ae", ink: "#04281f" },
   night: { bg: "#121212", ink: "#f2f2ee" },
   gold: { bg: "#d7a331", ink: "#2a1c00" },
 } as const;
 
 export type CardColor = keyof typeof CARD_COLORS;
-export type CardVisual = "face" | "graph" | "matrix" | "radial" | "bars" | "bids" | "star";
+export type CardVisual = "face" | "graph" | "matrix" | "radial" | "bars" | "bids" | "gauge" | "star";
 
 /** Urutan warna untuk proyek yang tidak memilih warnanya sendiri. */
 export const COLOR_CYCLE: CardColor[] = ["lime", "orange", "pink", "blue", "cream"];

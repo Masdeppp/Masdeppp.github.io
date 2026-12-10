@@ -7,8 +7,11 @@ import { CardGrid } from "@/components/edition/card-grid";
 /** Teks konten yang masih placeholder ("TODO ...") tidak ditampilkan. */
 const filled = (s: string | undefined) => !!s && !/TODO/i.test(s);
 
-/** Kemiringan kartu di kipas, dari kiri ke kanan. */
-const FAN = [-21, -13, -5, 3, 11, 19];
+/** Paling banyak sekian kartu di kipas; lebih dari itu kipasnya terlalu rapat. */
+const MAX_FAN = 7;
+
+/** Kemiringan kartu ke-i dari n kartu: tersebar rata dari -21° sampai 21°. */
+const fanAngle = (i: number, n: number) => (n < 2 ? 0 : Math.round((-21 + (42 * i) / (n - 1)) * 10) / 10);
 
 /**
  * Penutup semua halaman: ajakan menghubungi dalam huruf raksasa, dengan
@@ -19,7 +22,7 @@ const FAN = [-21, -13, -5, 3, 11, 19];
 export function SiteFooter() {
   const p = getProfile();
   const cards = getCollection();
-  const hand = cards.filter((c) => c.kind !== "gold").slice(0, FAN.length);
+  const hand = cards.filter((c) => c.kind !== "gold").slice(0, MAX_FAN);
   const links: Array<[string, string]> = [
     ["GitHub", p.links.github],
     ["LinkedIn", p.links.linkedin],
@@ -54,8 +57,8 @@ export function SiteFooter() {
             <div
               key={c.id}
               className="kipas__slot"
-              data-rot={FAN[i]}
-              style={{ "--r": `${FAN[i]}deg` } as CSSProperties}
+              data-rot={fanAngle(i, hand.length)}
+              style={{ "--r": `${fanAngle(i, hand.length)}deg` } as CSSProperties}
             >
               <ModelCard card={c} total={cards.length - 1} open />
             </div>
