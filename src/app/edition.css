@@ -9,14 +9,6 @@
 
 body { background: var(--paper); color: var(--ink); }
 
-/* ---------- Label kecil berkurung ---------- */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  margin: 0;
-}
 
 /* Teks yang berguling ke atas saat disentuh: salinannya menunggu di
    bawah (::after), lalu keduanya bergeser satu baris. */
@@ -238,7 +230,6 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
   display: flex;
   flex-direction: column;
 }
-.tentang .eyebrow { color: var(--lime); }
 .tentang__text {
   margin-top: 24px;
   max-width: 22em;
@@ -673,47 +664,12 @@ body:has(.proj) .ajak { display: none; }
 .kartu-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px 40px; }
 
 /* ============================================================
-   DUA DAFTAR SETELAH KOLEKSI
+   SETELAH KOLEKSI
    ============================================================ */
-/* ---------- Sedang dikerjakan: kartu tiket berwarna ---------- */
-.sekarang { padding: 16vh var(--gutter) 14vh; background: var(--paper); }
-.sekarang__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; }
-.sekarang__head .eyebrow { order: 2; }
-.sekarang__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 8vw, 7rem); line-height: 0.76; letter-spacing: -0.03em; }
-.sekarang__title em { font-style: normal; opacity: 0.4; }
-.sekarang__list { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 20px; }
-.tiket {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-height: 300px;
-  padding: 26px 26px 24px;
-  border-radius: 24px;
-  background: var(--bg);
-  color: var(--ink);
-  transition: transform 0.4s var(--ease-out);
-}
-.tiket:nth-child(odd) { transform: rotate(-1.2deg); }
-.tiket:nth-child(even) { transform: rotate(1deg); }
-.tiket:hover { transform: rotate(0deg) translateY(-6px); }
-/* Lubang tiket di kiri dan kanan, seperti karcis yang disobek. */
-.tiket::before, .tiket::after { content: ""; position: absolute; top: 62px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); }
-.tiket::before { left: -11px; }
-.tiket::after { right: -11px; }
-.tiket__top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; }
-.tiket__kind { padding: 3px 10px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); }
-.tiket__since { align-self: center; opacity: 0.75; }
-.tiket h3 { margin-top: 6px; font-size: clamp(1.3rem, 2vw, 1.6rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; }
-.tiket p { font-size: 1rem; line-height: 1.45; opacity: 0.85; }
-.tiket__bar { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
-.tiket__bar i { display: block; height: 100%; background: var(--ink); }
-.tiket__link { margin-top: auto; align-self: flex-start; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--ink); color: var(--bg); font-size: 0.9rem; font-weight: 700; }
-.tiket__link:hover { color: var(--bg); }
 
 /* ---------- Toolbox: pita teks yang bergeser ke samping ---------- */
 .toolbox { padding: 12vh 0 14vh; background: var(--night); color: var(--chalk); overflow: hidden; }
-.toolbox__eyebrow { padding: 0 var(--gutter); color: var(--lime); }
+.toolbox > .pita:first-of-type { margin-top: 0; }
 .pita { position: relative; margin-top: 56px; }
 .pita + .pita { margin-top: 40px; }
 .pita__label { display: block; padding: 0 var(--gutter) 22px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; }
@@ -823,7 +779,6 @@ body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
   background: linear-gradient(180deg, var(--paper) 0%, var(--lime) 48%, var(--lime-soft) 100%);
   color: var(--ink);
 }
-.ajak .eyebrow { opacity: 0.7; }
 .ajak__big { margin: 14px 0 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(6rem, 21vw, 19rem); line-height: 0.74; letter-spacing: -0.03em; }
 .ajak__note { margin-top: 24px; max-width: 30em; font-size: 1.2rem; }
 .ajak__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }

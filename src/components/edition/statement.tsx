@@ -52,9 +52,8 @@ export function Statement({
   }, []);
 
   return (
-    <section className="tentang" ref={host} aria-labelledby="tentang-label">
+    <section className="tentang" ref={host} aria-label="Tentang">
       <div className="tentang__stage">
-        <p className="eyebrow" id="tentang-label">(TENTANG) — 01</p>
         <p className="tentang__text">
           {text.split(" ").map((w, i) => (
             <span className="tentang__w" key={i}>

@@ -14,14 +14,12 @@ import { ProjectShell } from "./project-shell";
  */
 export function ProjectPage({
   card,
-  eyebrow,
   heading,
   facts,
   next,
   children,
 }: {
   card: Card;
-  eyebrow: string;
   heading: string;
   facts: Array<[string, ReactNode]>;
   next?: Card | null;
@@ -43,7 +41,6 @@ export function ProjectPage({
 
       <main id="main">
         <header className="proj__hero">
-          <p className="eyebrow proj__rv">{eyebrow}</p>
           <p className="proj__giant" aria-hidden="true" style={{ "--len": card.title.length } as CSSProperties}>
             {[...card.title].map((ch, i) => (
               <span key={i}>
@@ -66,7 +63,6 @@ export function ProjectPage({
 
         {next && (
           <section className="proj__next" aria-label="Kartu berikutnya">
-            <p className="eyebrow">(BERIKUTNYA) — {next.title}</p>
             <div className="proj__next-slot">
               <ModelCard card={next} total={total} open />
             </div>

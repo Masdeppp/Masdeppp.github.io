@@ -14,7 +14,6 @@ export default function WorkIndex() {
 
   return (
     <main id="main" className="halaman">
-      <p className="eyebrow">(KOLEKSI LENGKAP)</p>
       <h1 className="halaman__title">
         Semua <em>kartu</em>
       </h1>

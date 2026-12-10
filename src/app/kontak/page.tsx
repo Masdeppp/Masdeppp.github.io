@@ -29,7 +29,6 @@ export default function Kontak() {
   return (
     <ProjectPage
       card={card}
-      eyebrow="(LANGKA) — SEMUA KARTU TERKUMPUL"
       heading="Kontak langsung"
       facts={[
         ["Email", p.links.email],

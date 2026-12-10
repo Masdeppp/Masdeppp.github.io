@@ -39,8 +39,6 @@ const mdxComponents = {
   ),
 };
 
-const DOMAIN_WORD: Record<string, string> = { ml: "ML", nlp: "NLP", research: "RISET", web: "WEB", backend: "BACKEND" };
-
 export default async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const entry = getWorkBySlug(slug);
@@ -60,7 +58,6 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   return (
     <ProjectPage
       card={card}
-      eyebrow={`(PROYEK ${String(card.no - 1).padStart(2, "0")}) — ${f.domain.map((d) => DOMAIN_WORD[d] ?? d.toUpperCase()).join(" · ")}`}
       heading={f.title}
       facts={[
         ["Periode", period],
@@ -97,7 +94,6 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <div className="proj__case">
         {headings.length > 1 && (
           <aside className="proj__toc" aria-label="Daftar isi">
-            <p className="eyebrow">ISI HALAMAN</p>
             <ol>
               {headings.map((h, i) => (
                 <li key={h.id}>

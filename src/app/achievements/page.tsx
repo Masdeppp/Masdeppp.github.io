@@ -22,7 +22,6 @@ export default function Achievements() {
 
   return (
     <main id="main" className="halaman">
-      <p className="eyebrow">(PRESTASI)</p>
       <h1 className="halaman__title">
         Sertifikasi <em>&amp; pencapaian</em>
       </h1>

@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
-import { getProfile, getNow, getSkills } from "@/lib/content";
+import { getProfile, getSkills } from "@/lib/content";
 import { SKILL_LEVEL_LABEL } from "@/lib/schema";
-import { CARD_COLORS, COLOR_CYCLE, getCollection, getHeadlineStats } from "@/lib/edition";
-import { formatMonth } from "@/lib/work";
+import { getCollection, getHeadlineStats } from "@/lib/edition";
 import { Hero } from "@/components/edition/hero";
 import { Statement } from "@/components/edition/statement";
 import { Collection } from "@/components/edition/collection";
@@ -23,7 +21,6 @@ export default function Home() {
   const first = p.name.split(" ")[0];
   const cards = getCollection();
   const gold = cards.find((c) => c.kind === "gold")!;
-  const now = getNow();
   const skills = getSkills();
   // Pita skill disebar: kelompok pertama menyeberangi gradasi Tentang →
   // Koleksi, kelompok kedua jadi tulisan raksasa di belakang kartu, sisanya
@@ -45,7 +42,6 @@ export default function Home() {
       <section className="koleksi" id="koleksi" aria-label="Koleksi proyek">
         <div className="koleksi__intro">
           {tape && <Pita group={tape} variant="selotip" />}
-          <p className="eyebrow">(KOLEKSI) — 02</p>
           <p className="koleksi__lede">
             Tiap proyek adalah satu kartu: masalah, data, label, metrik. Kumpulkan semuanya untuk membuka kartu emas.
           </p>
@@ -71,48 +67,9 @@ export default function Home() {
         </Collection>
       </section>
 
-      {/* Yang sedang dikerjakan: kartu kecil berwarna, satu per entri
-          now.json. Tautan ke kartu proyeknya kalau ada relatedWork. */}
-      <section className="sekarang" aria-labelledby="sekarang-t">
-        <div className="sekarang__head">
-          <p className="eyebrow">(SEDANG DIKERJAKAN) — {now.updatedAt}</p>
-          <h2 className="sekarang__title" id="sekarang-t">
-            Di meja <em>sekarang</em>
-          </h2>
-        </div>
-        <ul className="sekarang__list">
-          {now.items.map((item, i) => {
-            const c = CARD_COLORS[COLOR_CYCLE[(i + 1) % COLOR_CYCLE.length]];
-            return (
-              <li key={item.id} className="tiket" style={{ "--bg": c.bg, "--ink": c.ink } as CSSProperties}>
-                <div className="tiket__top">
-                  <span className="tiket__kind">{item.kind}</span>
-                  <span className="tiket__since">sejak {formatMonth(item.startedAt)}</span>
-                </div>
-                <h3>{item.title.replace(/^Project\s*:\s*/i, "")}</h3>
-                <p>{item.description}</p>
-                {item.progress !== null && (
-                  <span className="tiket__bar" aria-label={`${item.progress}% selesai`}>
-                    <i style={{ width: `${item.progress}%` }} />
-                  </span>
-                )}
-                {item.relatedWork && (
-                  <Link className="tiket__link" href={`/work/${item.relatedWork}/`}>
-                    Lihat kartunya →
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
       {/* Toolbox: pita skill yang tersisa. Semua pita hiasan (aria-hidden);
           daftar lengkap semua kelompok ada di <ul className="sr-only">. */}
-      <section className="toolbox" aria-labelledby="toolbox-t">
-        <p className="eyebrow toolbox__eyebrow" id="toolbox-t">
-          (TOOLBOX)
-        </p>
+      <section className="toolbox" aria-label="Toolbox">
         <ul className="sr-only">
           {skills.groups.map((g) =>
             g.items.map((s) => (

@@ -28,7 +28,6 @@ export default function Journey() {
   return (
     <ProjectPage
       card={card}
-      eyebrow="(PROFIL) — PERJALANAN"
       heading={p.name}
       facts={[
         ["Peran", p.headline],

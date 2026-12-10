@@ -17,7 +17,6 @@ export function SiteFooter() {
 
   return (
     <footer className="ajak" id="kontak">
-      <p className="eyebrow">(KONTAK)</p>
       <p className="ajak__big" aria-hidden="true">
         Ayo
         <br />
