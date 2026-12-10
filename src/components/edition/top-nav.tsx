@@ -33,9 +33,6 @@ export function TopNav({ first, email }: { first: string; email: string }) {
         <Link href="/#collection" onClick={(e) => go(e, "/#collection")}>
           <Roll>Collection</Roll>
         </Link>
-        <Link href="/journey/" onClick={(e) => go(e, "/journey/")}>
-          <Roll>Journey</Roll>
-        </Link>
         <Link href="/achievements/" onClick={(e) => go(e, "/achievements/")}>
           <Roll>Achievements</Roll>
         </Link>

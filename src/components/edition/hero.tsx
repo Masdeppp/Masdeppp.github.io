@@ -129,9 +129,6 @@ export function Hero({
               <Roll>Collection</Roll>
               <sup aria-label={`${cards} cards`}>{cards}</sup>
             </a>
-            <Link href="/journey/" onClick={(e) => go(e, "/journey/")}>
-              <Roll>Journey</Roll>
-            </Link>
             <Link href="/achievements/" onClick={(e) => go(e, "/achievements/")}>
               <Roll>Achievements</Roll>
             </Link>
