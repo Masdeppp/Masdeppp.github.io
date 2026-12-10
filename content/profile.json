@@ -13,7 +13,7 @@
     "note": "Currently finishing my undergraduate thesis. Open to internship, contract, or full-time roles from TODO — name the month."
   },
   "seeking": "TODO — the kind of role you are aiming for. Example: 'An ML engineering role on a product team, or full-stack work that puts models on the critical path.'",
-  "avatar": "",
+  "avatar": "/images/portrait.webp",
   "bio": {
     "short": "Machine Learning Engineer and web developer from Surakarta. Bangkit Academy alumnus from the Machine Learning path, with experience building NLP systems and Laravel-based web applications.",
     "long": "TODO — REWRITE COMPLETELY. See the notes in REVIEW.md. The bio in your current CV uses hesitant wording ('indicating', 'suggesting exposure', 'likely includes') that weakens your position."
