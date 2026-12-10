@@ -4,14 +4,18 @@
  * TIRAI — perpindahan kartu → halaman, dan sebaliknya.
  *
  * Alurnya meniru cara situs kartu koleksi bekerja:
- *   1. Kartu diklik. Tirai gelap naik dari bawah layar (1,2 detik),
- *      sementara isinya — "Membuka / <judul kartu> / kartu 03" — naik
+ *   0. Kartu diklik: salinannya diangkat ke lapisan teratas, ditekan
+ *      masuk lalu memantul keluar (seperti tombol yang dipencet).
+ *   1. Tirai gelap naik dari bawah layar (1,2 detik), sementara kartu
+ *      meluncur ke slot kiri atas di atas tirai. Isi tirai
+ *      — "Membuka / <judul kartu> / kartu 03" — naik
  *      kata demi kata. Isi tirai bergerak berlawanan arah dengan tirainya,
  *      jadi tulisan terlihat diam sementara tirai "membuka" di atasnya.
  *   2. Saat tirai menutup penuh, router pindah halaman. Halaman tujuan
- *      sudah digambar dengan kartu terpasang miring di slot kiri atas.
+ *      menggambar kartu yang sama persis di slot (lihat --dock-transform).
  *   3. Begitu halaman baru siap (land()), tulisan keluar ke atas dan tirai
- *      terus naik meninggalkan layar, memperlihatkan halaman baru.
+ *      terus naik meninggalkan layar. Setelah itu salinan kartu dilepas;
+ *      kartu di slot halaman sudah ada tepat di bawahnya.
  *
  * #flight-layer ada di layout, jadi tirai tetap hidup selama navigasi
  * client-side. Kalau JavaScript mati atau pengguna minta gerak
@@ -24,6 +28,8 @@ const DUR = 1200;
 const EXPO_IN_OUT = "cubic-bezier(.87,0,.13,1)";
 const EXPO_OUT = "cubic-bezier(.16,1,.3,1)";
 const RETURN_KEY = "flight:return";
+/** Dikirim ke window saat tirai sudah pergi dan salinan kartu dilepas. */
+export const SETTLED = "tirai:selesai";
 
 let landedResolve: (() => void) | null = null;
 let active = false;
@@ -67,6 +73,47 @@ function words(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>(".tirai__mask > span")];
 }
 
+/**
+ * Salinan kartu yang diklik, diletakkan persis di atas aslinya di lapisan
+ * teratas. Kartu dirancang 280×400; di koleksi ia diperbesar (CSS
+ * `scale`) dan slotnya dimiringkan, jadi posisinya dibangun ulang dari
+ * pusat, kemiringan dan skala itu. Mengembalikan transform awalnya.
+ */
+function flyer(card: HTMLElement) {
+  const r = card.getBoundingClientRect();
+  if (!r.width) return null;
+  const k = parseFloat(getComputedStyle(card).scale) || 1;
+  const rot = Number(card.closest<HTMLElement>("[data-rot]")?.dataset.rot) || 0;
+  const w = card.offsetWidth;
+  const h = card.offsetHeight;
+  const x = r.left + r.width / 2 - w / 2;
+  const y = r.top + r.height / 2 - h / 2;
+  const fly = card.cloneNode(true) as HTMLElement;
+  fly.classList.add("flight__card");
+  fly.classList.remove("is-locked");
+  fly.removeAttribute("href");
+  fly.removeAttribute("tabindex");
+  fly.querySelector<HTMLElement>(".mcard__tilt")?.style.removeProperty("transform");
+  const at = (s: number) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot}deg) scale(${(k * s).toFixed(4)})`;
+  fly.style.transform = at(1);
+  return { fly, at };
+}
+
+/** Ditekan masuk, memantul keluar, lalu kembali ke ukuran asal. */
+function press(fly: HTMLElement, at: (s: number) => string) {
+  return fly
+    .animate(
+      [
+        { transform: at(1), easing: "cubic-bezier(.3,0,.2,1)" },
+        { transform: at(0.86), offset: 0.32, easing: "cubic-bezier(.2,.8,.3,1.2)" },
+        { transform: at(1.08), offset: 0.7, easing: "ease-in-out" },
+        { transform: at(1) },
+      ],
+      { duration: 560, fill: "forwards" }
+    )
+    .finished.then(() => undefined);
+}
+
 /** Tirai naik sampai menutup layar. Selesai saat layar tertutup penuh. */
 function cover(root: HTMLElement): Promise<void> {
   const wrap = root.querySelector<HTMLElement>(".tirai__wrap")!;
@@ -86,7 +133,7 @@ function cover(root: HTMLElement): Promise<void> {
 }
 
 /** Tulisan keluar ke atas, tirai terus naik meninggalkan layar. */
-function reveal(root: HTMLElement) {
+function reveal(root: HTMLElement, done?: () => void) {
   const wrap = root.querySelector<HTMLElement>(".tirai__wrap")!;
   const inner = root.querySelector<HTMLElement>(".tirai__inner")!;
   words(root)
@@ -105,7 +152,9 @@ function reveal(root: HTMLElement) {
     .animate([{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], opts)
     .finished.then(() => {
       root.remove();
+      done?.();
       active = false;
+      window.dispatchEvent(new Event(SETTLED));
     });
 }
 
@@ -118,18 +167,31 @@ function travel(
   router: Router,
   text: Array<{ text: string; title?: boolean }>,
   accent: string,
-  before?: () => void
+  before?: () => void,
+  fly?: { el: HTMLElement; from: string }
 ) {
   const l = layer();
   if (!l) return false;
   active = true;
   const root = curtain(text, accent);
-  l.append(root);
+  l.insertBefore(root, fly?.el ?? null);
   const landed = new Promise<void>((res) => (landedResolve = res));
+  if (fly) {
+    // Kartu meluncur ke slot bersamaan dengan tirai yang naik.
+    const to = getComputedStyle(document.documentElement).getPropertyValue("--dock-transform").trim();
+    fly.el.animate([{ transform: fly.from }, { transform: to }], {
+      duration: DUR - 100,
+      delay: 100,
+      easing: EXPO_IN_OUT,
+      fill: "forwards",
+    });
+  }
   cover(root).then(() => {
     before?.();
     router.push(href);
-    Promise.race([landed, new Promise((r) => setTimeout(r, 1600))]).then(() => reveal(root));
+    Promise.race([landed, new Promise((r) => setTimeout(r, 1600))]).then(() =>
+      reveal(root, () => fly?.el.remove())
+    );
   });
   return true;
 }
@@ -162,7 +224,21 @@ export function launch(card: HTMLElement, href: string, router: Router) {
     no === "emas"
       ? [{ text: "Membuka" }, { text: "kartu emas", title: true }]
       : [{ text: "Membuka" }, { text: title, title: true }, { text: `kartu ${no}` }];
-  return travel(href, router, text, brightOr(card.dataset.color, "#c8f53a"));
+  const accent = brightOr(card.dataset.color, "#c8f53a");
+  const l = layer();
+  const f = l ? flyer(card) : null;
+  if (!l || !f) return travel(href, router, text, accent);
+
+  active = true;
+  l.append(f.fly);
+  card.style.visibility = "hidden";
+  press(f.fly, f.at).then(() => {
+    travel(href, router, text, accent, () => card.style.removeProperty("visibility"), {
+      el: f.fly,
+      from: f.at(1),
+    });
+  });
+  return true;
 }
 
 /** Halaman → koleksi (tombol ×, "← Koleksi", Esc). */

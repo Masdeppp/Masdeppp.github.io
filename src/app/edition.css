@@ -431,6 +431,18 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
    ANIMASI KARTU → HALAMAN (lihat flight.ts)
    ============================================================ */
 #flight-layer { position: relative; z-index: 90; }
+/* Salinan kartu yang ditekan lalu meluncur ke slot, di atas tirai. */
+.mcard.flight__card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 96;
+  margin: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.flight__card .mcard__face { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22); }
 /* Tirai: lapisan gelap yang naik dari bawah menutup layar, lalu terus
    naik meninggalkan layar setelah halaman berganti. Isinya digeser
    berlawanan arah supaya tulisan terlihat diam di tempat. */
@@ -535,7 +547,7 @@ body:has(.proj) .ajak { display: none; }
   transition: opacity 0.4s;
 }
 .proj__back { padding: 10px 16px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--bg) 80%, transparent); }
-.proj.is-in .proj__close { opacity: 1; transform: none; }
+.proj.is-docked .proj__close { opacity: 1; transform: none; }
 .proj.is-in .proj__top { opacity: 1; }
 
 .proj__hero {
@@ -584,7 +596,7 @@ body:has(.proj) .ajak { display: none; }
 .proj__facts dd { margin: 0; font-size: 0.98rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 
 /* Isi digeser ke kanan supaya tidak masuk ke bawah kartu di slot. */
-.proj__body { padding: 40px var(--gutter) 0 max(var(--gutter), 180px); }
+.proj__body { padding: 40px var(--gutter) 0 max(var(--gutter), 240px); }
 .proj__tagline { max-width: 24em; font-size: clamp(1.6rem, 3.4vw, 2.9rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
 .proj__note { margin-top: 18px; max-width: 40em; font-size: 1.1rem; }
 .proj__metrics { list-style: none; margin: 56px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 32px 72px; }
@@ -595,7 +607,7 @@ body:has(.proj) .ajak { display: none; }
 
 .proj__case { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; margin-top: 80px; padding-top: 32px; border-top: var(--bw) solid var(--rule); }
 .proj__case:not(:has(.proj__toc)) { grid-template-columns: minmax(0, 1fr); }
-.proj__toc { position: sticky; top: 210px; align-self: start; }
+.proj__toc { position: sticky; top: 300px; align-self: start; }
 .proj__toc ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .proj__toc a { display: flex; gap: 10px; font-size: 0.92rem; font-weight: 600; line-height: 1.3; opacity: 0.8; }
 .proj__toc a:hover { opacity: 1; }

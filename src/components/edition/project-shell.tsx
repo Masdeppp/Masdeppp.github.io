@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { depart, flightActive, land, launch, plainClick } from "./flight";
+import { SETTLED, depart, flightActive, land, launch, plainClick } from "./flight";
 import { markCollected } from "./collection";
 
 /**
@@ -43,14 +43,18 @@ export function ProjectShell({
     if (collect) markCollected(id);
 
     let t = 0;
+    // Tombol × baru muncul setelah salinan kartu yang terbang dilepas,
+    // supaya tidak tertutup kartu itu lalu muncul mendadak.
+    const docked = () => el.classList.add("is-docked");
     if (flightActive()) {
+      window.addEventListener(SETTLED, docked, { once: true });
       // Tirai mulai naik; judul ikut naik saat tirai setengah jalan.
       requestAnimationFrame(() => {
         land();
         t = window.setTimeout(() => el.classList.add("is-in"), 450);
       });
     } else {
-      t = window.setTimeout(() => el.classList.add("is-in"), 60);
+      t = window.setTimeout(() => el.classList.add("is-in", "is-docked"), 60);
     }
 
     const next = (e: MouseEvent) => {
@@ -71,6 +75,7 @@ export function ProjectShell({
       document.body.classList.remove("has-dock");
       el.removeEventListener("click", next, true);
       window.removeEventListener("keydown", esc);
+      window.removeEventListener(SETTLED, docked);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);

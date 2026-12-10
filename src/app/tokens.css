@@ -91,29 +91,30 @@
   --dur:      200ms;
 
   /* ---------- Kartu & slot ----------
-     Kartu 280×400. Di slot, kartu diperkecil jadi 40% (112×160) dan
+     Kartu 280×400. Di slot, kartu diperkecil jadi 60% (168×240) dan
      diparkir di (24px, 24px). Translasinya dihitung dari pusat kartu:
-     pusat slot (80, 104) − pusat kartu (140, 200) = (−60, −96).
-     flight.ts membaca nilai ini, jadi animasi dan halaman selalu cocok. */
+     pusat slot (108, 144) − pusat kartu (140, 200) = (−32, −56).
+     flight.ts membaca --dock-transform sebagai titik akhir kartu yang
+     terbang, jadi animasi dan halaman selalu cocok. */
   --card-w: 280px;
   --card-h: 400px;
-  --dock-transform: translate(-60px, -96px) rotate(-4deg) scale(0.4);
+  --dock-transform: translate(-32px, -56px) rotate(-4deg) scale(0.6);
   --dock-x: 24px;
   --dock-y: 24px;
-  --dock-w: 112px;
-  --dock-h: 160px;
+  --dock-w: 168px;
+  --dock-h: 240px;
 
   color-scheme: light;
 }
 
-/* Layar kecil: slot 30% (84×120) di (14px, 14px).
-   Pusat slot (56, 74) − pusat kartu (140, 200) = (−84, −126). */
-@media (max-width: 700px) {
+/* Layar kecil: slot 35% (98×140) di (14px, 14px).
+   Pusat slot (63, 84) − pusat kartu (140, 200) = (−77, −116). */
+@media (max-width: 760px) {
   :root {
-    --dock-transform: translate(-84px, -126px) rotate(-4deg) scale(0.3);
+    --dock-transform: translate(-77px, -116px) rotate(-4deg) scale(0.35);
     --dock-x: 14px;
     --dock-y: 14px;
-    --dock-w: 84px;
-    --dock-h: 120px;
+    --dock-w: 98px;
+    --dock-h: 140px;
   }
 }
