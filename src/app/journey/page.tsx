@@ -6,17 +6,17 @@ import { getCard, getNextCard } from "@/lib/edition";
 import { ProjectPage } from "@/components/edition/project-page";
 
 export const metadata: Metadata = {
-  title: "Perjalanan",
-  description: "Perjalanan pendidikan, program, dan pengalaman kerja.",
+  title: "Journey",
+  description: "Education, programs, and work experience.",
 };
 
 const TYPE_LABEL: Record<string, string> = {
-  education: "Pendidikan",
-  work: "Kerja",
-  internship: "Magang",
-  organization: "Organisasi",
+  education: "Education",
+  work: "Work",
+  internship: "Internship",
+  organization: "Organization",
   freelance: "Freelance",
-  milestone: "Titik balik",
+  milestone: "Milestone",
 };
 
 /** Halaman kartu profil: siapa, dari mana, dan perjalanannya. */
@@ -30,10 +30,10 @@ export default function Journey() {
       card={card}
       heading={p.name}
       facts={[
-        ["Peran", p.headline],
-        ["Kuliah", `${p.education.degree}, ${p.education.institution}`],
-        ["Fokus", p.education.focus],
-        ["Asal", `${p.location.city}, ${p.location.region ?? p.location.country}`],
+        ["Role", p.headline],
+        ["Studies", `${p.education.degree}, ${p.education.institution}`],
+        ["Focus", p.education.focus],
+        ["Based in", `${p.location.city}, ${p.location.region ?? p.location.country}`],
       ]}
       next={getNextCard("profil")}
     >
@@ -45,7 +45,7 @@ export default function Journey() {
             <div className="jalan__meta">
               <span>{formatPeriod(e.startDate, e.endDate)}</span>
               <span>{TYPE_LABEL[e.type] ?? e.type}</span>
-              {e.endDate === null && <span className="jalan__live">berjalan</span>}
+              {e.endDate === null && <span className="jalan__live">ongoing</span>}
             </div>
             <div>
               <h2>{e.title}</h2>
@@ -66,12 +66,12 @@ export default function Journey() {
                 <div className="jalan__links">
                   {e.relatedWork && (
                     <Link href={`/work/${e.relatedWork}/`} className="btn-e">
-                      Lihat kartunya →
+                      See the card →
                     </Link>
                   )}
                   {e.link?.startsWith("http") && (
                     <a href={e.link} target="_blank" rel="noreferrer" className="btn-e">
-                      Repositori ↗
+                      Repository ↗
                     </a>
                   )}
                 </div>

@@ -4,8 +4,8 @@ import { ModelCard } from "@/components/edition/model-card";
 import { CardGrid } from "@/components/edition/card-grid";
 
 export const metadata: Metadata = {
-  title: "Koleksi",
-  description: "Semua proyek sebagai kartu koleksi — masalah, data, metrik, dan keputusan teknisnya.",
+  title: "Collection",
+  description: "Every project as a collectible card: the problem, the data, the metrics, and the technical decisions.",
 };
 
 export default function WorkIndex() {
@@ -15,10 +15,10 @@ export default function WorkIndex() {
   return (
     <main id="main" className="halaman">
       <h1 className="halaman__title">
-        Semua <em>kartu</em>
+        All <em>cards</em>
       </h1>
       <p className="halaman__lede">
-        Tiap kartu membuka satu case study: konteks, masalah, pendekatan &amp; keputusan teknis, dan hasilnya.
+        Each card opens a case study: context, problem, approach &amp; technical decisions, and results.
       </p>
       <CardGrid>
         {cards.map((c) => (

@@ -16,17 +16,17 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="ajak" id="kontak">
+    <footer className="ajak" id="contact">
       <p className="ajak__big" aria-hidden="true">
-        Ayo
+        Let’s
         <br />
-        ngobrol
+        talk
       </p>
-      <h2 className="sr-only">Kontak</h2>
+      <h2 className="sr-only">Contact</h2>
       {filled(p.seeking) && <p className="ajak__note">{p.seeking}</p>}
       <div className="ajak__cta">
         <a className="btn-e btn-e--solid" href={`mailto:${p.links.email}`}>
-          Kirim email ↗
+          Send an email ↗
         </a>
         {links
           .filter(([, href]) => href.startsWith("http"))

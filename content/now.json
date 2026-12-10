@@ -3,10 +3,10 @@
   "items": [
     {
       "id": "skripsi",
-      "title": "Skripsi: IndoBERT + Graph Neural Network untuk deteksi ujaran kebencian",
+      "title": "Thesis: IndoBERT + Graph Neural Network for hate speech detection",
       "kind": "research",
-      "description": "Menggabungkan representasi kontekstual IndoBERT dengan Graph Neural Network supaya klasifikasi satu cuitan ikut memanfaatkan konteks cuitan lain yang berhubungan. 12 label bertingkat, 13.169 cuitan.",
-      "why": "Topik ini diambil karena kebanyakan deteksi ujaran kebencian hanya fokus pada satu cuitan saja, padahal ujaran kebencian seringkali merujuk pada cuitan lain. Selain itu, untuk bahasa indonesia, penggunaan graph untuk representasi teks masih jarang digunakan.",
+      "description": "Combining IndoBERT contextual representations with a Graph Neural Network so that classifying one tweet also draws on the context of related tweets. 12 hierarchical labels, 13,169 tweets.",
+      "why": "I chose this topic because most hate speech detection looks at a single tweet, while hate speech often refers to other tweets. For Indonesian, graph-based text representations are also still rarely used.",
       "progress": null,
       "startedAt": "2026-01",
       "link": "",
@@ -14,10 +14,10 @@
     },
     {
       "id": "flutter-finance",
-      "title": "Project : Aplikasi mobile monitoring keuangan",
+      "title": "Project: personal finance tracking mobile app",
       "kind": "project",
-      "description": "Aplikasi mobile untuk memantau keuangan, dibangun dengan Flutter. Dengan fitur pencatatan pengeluaran dan pemasukan",
-      "why": "Supaya user dapat memanage pendapatan dan pengeluaran mereka dengan mudah. User dapat mencatat pengeluaran mereka hari itu",
+      "description": "A mobile app for tracking personal finances, built with Flutter, with income and expense logging.",
+      "why": "So users can manage their income and spending easily and log what they spent each day.",
       "progress": null,
       "startedAt": "2026-09",
       "link": ""

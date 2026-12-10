@@ -52,7 +52,7 @@ export function Statement({
   }, []);
 
   return (
-    <section className="tentang" ref={host} aria-label="Tentang">
+    <section className="tentang" ref={host} aria-label="About">
       <div className="tentang__stage">
         <p className="tentang__text">
           {text.split(" ").map((w, i) => (

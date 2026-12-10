@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
       title: `${p.name} — ${p.headline}`,
       description: p.bio.short,
       type: "profile",
-      locale: "id_ID",
+      locale: "en_US",
     },
     robots: { index: true, follow: true },
   };
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html
-      lang="id"
+      lang="en"
       className={`${vina.variable} ${inter.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a href="#main" className="sr-only">
-          Lompat ke konten utama
+          Skip to main content
         </a>
         <TopNav first={p.name.split(" ")[0]} email={p.links.email} />
         {children}

@@ -60,9 +60,9 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       card={card}
       heading={f.title}
       facts={[
-        ["Periode", period],
-        ["Peran", f.role.replace(/[.\s]+$/, "")],
-        ["Tim", f.team],
+        ["Period", period],
+        ["Role", f.role.replace(/[.\s]+$/, "")],
+        ["Team", f.team],
         ["Stack", f.stack.join(", ")],
       ]}
       next={next}
@@ -93,7 +93,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
       <div className="proj__case">
         {headings.length > 1 && (
-          <aside className="proj__toc" aria-label="Daftar isi">
+          <aside className="proj__toc" aria-label="Contents">
             <ol>
               {headings.map((h, i) => (
                 <li key={h.id}>

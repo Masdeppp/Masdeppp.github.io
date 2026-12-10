@@ -7,6 +7,10 @@ bagus bahkan dengan desain sederhana.
 
 Estimasi waktu total: **3-5 jam**, dan sebaiknya tidak dikerjakan sekaligus.
 
+> **Bahasa:** sejak Desember 2026 seluruh situs berbahasa Inggris. Tulis
+> teks yang tampil di situs (JSON dan MDX) dalam bahasa Inggris; catatan
+> `_catatan` dan panduan ini boleh tetap berbahasa Indonesia.
+
 ---
 
 ## Urutan Pengerjaan yang Disarankan

@@ -32,7 +32,7 @@ export function ProjectPage({
   const sameTitle = heading.trim().toLowerCase() === card.title.trim().toLowerCase();
   const position =
     card.kind === "gold"
-      ? "EMAS"
+      ? "GOLD"
       : `${String(card.no).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 
   return (
@@ -62,11 +62,11 @@ export function ProjectPage({
         <div className="proj__body">{children}</div>
 
         {next && (
-          <section className="proj__next" aria-label="Kartu berikutnya">
+          <section className="proj__next" aria-label="Next card">
             <div className="proj__next-slot">
               <ModelCard card={next} total={total} open />
             </div>
-            <p className="proj__next-hint">klik kartunya untuk lanjut ↑</p>
+            <p className="proj__next-hint">click the card to continue ↑</p>
           </section>
         )}
       </main>

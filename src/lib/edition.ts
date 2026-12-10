@@ -1,5 +1,5 @@
 import { getProfile, getTimeline, getAchievements } from "./content";
-import { getAllWork, STATUS_LABEL, type WorkEntry } from "./work";
+import { getAllWork, type WorkEntry } from "./work";
 
 /**
  * EDISI KOLEKTOR — data untuk kartu koleksi di beranda dan halaman proyek.
@@ -33,12 +33,9 @@ export type ModelCard = {
   href: string;
   /** Nomor urut di koleksi, mulai 1. */
   no: number;
-  label: string;
   type: string;
   title: string;
   color: CardColor;
-  facts: Array<[string, string]>;
-  stat: string;
   visual: CardVisual;
   rarity: number;
 };
@@ -46,7 +43,7 @@ export type ModelCard = {
 const DOMAIN_LABEL: Record<string, string> = {
   ml: "ML",
   nlp: "NLP",
-  research: "RISET",
+  research: "RESEARCH",
   web: "WEB",
   backend: "BACKEND",
   mobile: "MOBILE",
@@ -65,13 +62,6 @@ export function shortTitle(entry: WorkEntry): string {
   const f = entry.frontmatter;
   if (f.card?.title) return f.card.title;
   return f.title.split(/\s+[-–—:]\s+/)[0].trim();
-}
-
-function yearRange(start: string, end: string | null): string | null {
-  const a = /^(\d{4})/.exec(start)?.[1];
-  if (!a) return null;
-  const b = end ? /^(\d{4})/.exec(end)?.[1] : null;
-  return !b || b === a ? a : `${a}–${b}`;
 }
 
 function workVisual(domain: string[], seen: Set<CardVisual>): CardVisual {
@@ -95,38 +85,30 @@ export function getHeadlineStats(): Array<{ value: string; label: string }> {
 
   const edu = getTimeline().entries.find((e) => e.type === "education");
   const ipk = edu?.highlights
-    .map((h) => /IPK\s*([\d.,]+)/i.exec(h)?.[1])
+    .map((h) => /(?:GPA|IPK)\s*([\d.,]+)/i.exec(h)?.[1])
     .find(Boolean);
-  if (ipk) stats.push({ value: ipk, label: `IPK, ${p.education.degree.replace(/^Sarjana\s*/, "")}` });
+  if (ipk) stats.push({ value: ipk, label: `GPA, ${p.education.degree.replace(/^(?:Sarjana|Bachelor(?:'s)?(?:\s+(?:of|in))?)\s*/i, "")}` });
 
   const certs = getAchievements().items.reduce(
     (n, a) => n + (a.children ?? []).reduce((m, c) => m + c.courses.length, 0),
     0
   );
-  if (certs > 0) stats.push({ value: String(certs), label: "sertifikat kursus" });
+  if (certs > 0) stats.push({ value: String(certs), label: "course certificates" });
 
   const work = getAllWork();
-  stats.push({ value: String(work.length), label: "proyek di koleksi" });
+  stats.push({ value: String(work.length), label: "projects in the collection" });
   return stats;
 }
 
 function workCard(entry: WorkEntry, i: number, seen: Set<CardVisual>): Omit<ModelCard, "no"> {
   const f = entry.frontmatter;
-  const years = /^TODO/i.test(f.period.start) ? null : yearRange(f.period.start, f.period.end);
-  const m = f.metrics[0];
   return {
     id: f.slug,
     kind: "work",
     href: `/work/${f.slug}/`,
-    label: "(proyek)",
     type: typeLabel(f.domain),
     title: shortTitle(entry),
     color: f.card?.color ?? COLOR_CYCLE[i % COLOR_CYCLE.length],
-    facts: [
-      years ? ["tahun", years] : ["status", STATUS_LABEL[f.status]],
-      ["peran", f.role.replace(/[.\s]+$/, "")],
-    ],
-    stat: m ? `${m.value} — ${m.label}` : f.stack.slice(0, 3).join(" · "),
     visual: f.card?.visual ?? workVisual(f.domain, seen),
     rarity: f.featured ? 3 : 2,
   };
@@ -135,9 +117,7 @@ function workCard(entry: WorkEntry, i: number, seen: Set<CardVisual>): Omit<Mode
 /** Seluruh koleksi: kartu profil, kartu proyek, lalu kartu emas. */
 export function getCollection(): ModelCard[] {
   const p = getProfile();
-  const [first, ...rest] = p.name.split(" ");
-  const edu = getTimeline().entries.find((e) => e.type === "education");
-  const ipk = edu?.highlights.map((h) => /IPK\s*([\d.,]+)/i.exec(h)?.[1]).find(Boolean);
+  const [first] = p.name.split(" ");
   const seen = new Set<CardVisual>();
 
   const cards: Array<Omit<ModelCard, "no">> = [
@@ -145,35 +125,22 @@ export function getCollection(): ModelCard[] {
       id: "profil",
       kind: "profile",
       href: "/journey/",
-      label: "(profil)",
       type: "ML · WEB",
       title: first.toUpperCase(),
       color: "night",
-      facts: [
-        ["nama", rest.join(" ")],
-        ["asal", p.location.city],
-      ],
-      stat: [ipk ? `IPK ${ipk}` : null, p.education.institution].filter(Boolean).join(" · "),
       visual: "face",
       rarity: 3,
     },
     ...getAllWork().map((w, i) => workCard(w, i, seen)),
   ];
 
-  const total = cards.length;
   cards.push({
     id: "emas",
     kind: "gold",
-    href: "/kontak/",
-    label: "(langka)",
-    type: "EMAS",
-    title: "KARTU EMAS",
+    href: "/contact/",
+    type: "GOLD",
+    title: "GOLD CARD",
     color: "gold",
-    facts: [
-      ["isi", "kontak langsung"],
-      ["syarat", `${total} / ${total} kartu`],
-    ],
-    stat: "terima kasih sudah mengoleksi",
     visual: "star",
     rarity: 4,
   });

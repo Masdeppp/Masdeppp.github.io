@@ -4,8 +4,8 @@ import { CARD_COLORS, type ModelCard as Card } from "@/lib/edition";
 import { CardMedia, CardBackArt } from "./card-media";
 
 /**
- * Satu kartu koleksi: punggung bermotif neuron, muka berisi "model card"
- * proyek (jenis, data, peran, metrik).
+ * Satu kartu koleksi: punggung bermotif neuron, muka yang ringkas berisi
+ * domain, visual, judul, dan nomor koleksi.
  *
  * Komponen ini sengaja tanpa state. Membalik, memiringkan, dan
  * menerbangkan kartu diurus komponen induk (koleksi, halaman proyek)
@@ -52,12 +52,11 @@ export function ModelCard({
           <span className="mcard__back-top">MODEL CARDS · {new Date().getFullYear()}</span>
           <CardBackArt letter="D" />
           <span className="mcard__back-bottom">
-            {card.kind === "gold" ? "TERKUNCI" : `NO. ${no} / ${of}`}
+            {card.kind === "gold" ? "LOCKED" : `NO. ${no} / ${of}`}
           </span>
         </span>
         <span className="mcard__face mcard__front">
           <span className="mcard__head">
-            <span>{card.label}</span>
             <span className="mcard__type">{card.type}</span>
           </span>
           <span className="mcard__media">
@@ -66,20 +65,11 @@ export function ModelCard({
           <span className="mcard__title" style={{ "--len": card.title.length } as CSSProperties}>
             {card.title}
           </span>
-          <span className="mcard__facts">
-            {card.facts.map(([k, v]) => (
-              <span key={k}>
-                <small>{k}</small>
-                {v}
-              </span>
-            ))}
-          </span>
-          <span className="mcard__stat">{card.stat}</span>
           <span className="mcard__foot">
             <span>
               No. {no} · model cards
             </span>
-            <b aria-label={`kelangkaan ${card.rarity} dari 4`}>{"★".repeat(card.rarity)}</b>
+            <b aria-label={`rarity ${card.rarity} of 4`}>{"★".repeat(card.rarity)}</b>
           </span>
           <i className="mcard__glare" />
           <i className="mcard__holo" />
@@ -103,7 +93,7 @@ export function ModelCard({
       style={vars}
       data-card={card.id}
       data-color={c.bg}
-      aria-label={`${card.title}: ${card.type}, ${card.stat}`}
+      aria-label={`${card.title}: ${card.type}`}
       aria-disabled={locked || undefined}
       tabIndex={locked ? -1 : undefined}
     >

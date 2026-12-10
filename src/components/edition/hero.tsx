@@ -99,32 +99,32 @@ export function Hero({
   }, []);
 
   return (
-    <section className="hero-e" ref={wrap} aria-label="Pembuka">
+    <section className="hero-e" ref={wrap} aria-label="Intro">
       <div className="hero-e__stage" ref={stage} data-role={role}>
-        <nav className="hero-e__nav" aria-label="Navigasi utama">
-          <a className="hero-e__logo" href="#main" aria-label={`${first}, ke atas`}>
+        <nav className="hero-e__nav" aria-label="Main navigation">
+          <a className="hero-e__logo" href="#main" aria-label={`${first}, back to top`}>
             {first.toLowerCase()}
           </a>
           <div className="hero-e__links">
-            <a href="#koleksi">
-              <Roll>Koleksi</Roll>
-              <sup aria-label={`${cards} kartu`}>{cards}</sup>
+            <a href="#collection">
+              <Roll>Collection</Roll>
+              <sup aria-label={`${cards} cards`}>{cards}</sup>
             </a>
             <Link href="/journey/">
-              <Roll>Perjalanan</Roll>
+              <Roll>Journey</Roll>
             </Link>
             <Link href="/achievements/">
-              <Roll>Prestasi</Roll>
+              <Roll>Achievements</Roll>
             </Link>
             <a className="hero-e__talk" href={`mailto:${email}`}>
-              <Roll>Ngobrol↗</Roll>
+              <Roll>Let’s talk↗</Roll>
             </a>
           </div>
         </nav>
 
         <h1 className="hero-e__name">
           <span className="hero-e__big">{first}</span>
-          <span className="sr-only">, machine learning engineer dan web developer</span>
+          <span className="sr-only">, machine learning engineer and web developer</span>
           <span className="hero-e__rot" aria-hidden="true">
             <span className="hero-e__rl" style={{ transform: `translateY(${-role * 0.82}em)` }}>
               {ROLES.map((x) => (
@@ -137,7 +137,7 @@ export function Hero({
         <div className="hero-e__portrait">
           {avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt={`Potret ${first}`} />
+            <img src={avatar} alt={`Portrait of ${first}`} />
           ) : (
             <Silhouette />
           )}
@@ -150,7 +150,7 @@ export function Hero({
           {intro}
         </p>
 
-        <div className="hero-e__dots" role="group" aria-label="Ganti peran">
+        <div className="hero-e__dots" role="group" aria-label="Switch role">
           {ROLES.map((x, i) => (
             <button
               key={x.word}

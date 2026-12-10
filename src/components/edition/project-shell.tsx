@@ -14,7 +14,7 @@ import { markCollected } from "./collection";
  * memberi tahu flight.ts (land) di mana kartu slotnya; tirai pergi, kartu
  * meluncur ke slot kiri atas, lalu judul naik huruf per huruf (.is-in).
  *
- * Tombol ×, "← Koleksi", dan Esc membalik gerak itu: kartu membesar ke
+ * Tombol ×, "← Collection", dan Esc membalik gerak itu: kartu membesar ke
  * tengah lalu kembali ke tempatnya di koleksi. Kartu "berikutnya" di
  * bawah halaman membuka dengan gerak yang sama seperti dari koleksi.
  */
@@ -89,7 +89,7 @@ export function ProjectShell({
   return (
     <div className="proj" ref={host} style={{ "--bg": bg, "--ink": ink } as CSSProperties}>
       <span className="proj__slot" aria-hidden="true" />
-      <button type="button" className="proj__close" aria-label="Tutup, kembali ke koleksi" onClick={() => goBack()}>
+      <button type="button" className="proj__close" aria-label="Close, back to the collection" onClick={() => goBack()}>
         ×
       </button>
       <div className="proj__top">
@@ -101,7 +101,7 @@ export function ProjectShell({
             if (plainClick(e.nativeEvent)) goBack(e);
           }}
         >
-          ← Koleksi
+          ← Collection
         </Link>
       </div>
       {children}

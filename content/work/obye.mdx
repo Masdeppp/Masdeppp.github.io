@@ -1,15 +1,15 @@
 ---
 slug: obye
 title: Obye
-tagline: Klasifikasi tingkat obesitas dari 18 faktor gaya hidup, disajikan sebagai REST API di Cloud Run.
+tagline: Classifying obesity levels from 18 lifestyle factors, served as a REST API on Cloud Run.
 featured: true
 order: 2
 status: shipped
 period:
   start: 2024-10
   end: 2024-12
-role: Machine Learning.
-team: Tim capstone lintas jalur (ML, Cloud Computing, Mobile Development)
+role: Machine Learning
+team: Cross-path capstone team (ML, Cloud Computing, Mobile Development)
 domain:
   - ml
   - backend
@@ -21,49 +21,50 @@ stack:
   - Cloud SQL
   - MySQL
 metrics:
-  - label: Fitur input
+  - label: Input features
     value: "18"
-    note: demografi, kebiasaan makan, aktivitas harian
-  - label: Kelas output
+    note: demographics, eating habits, daily activity
+  - label: Output classes
     value: "7"
-    note: Underweight sampai Obesity Type III
+    note: Underweight to Obesity Type III
 links:
   repo: https://github.com/Obye-Capstone-Project-Bangkit2-24/MLTrain
   demo: "https://www.figma.com/design/rexXDTwW26dnQRCgiXiUZB/CAPSTONE-PROJECT?m=auto&t=aMTxsgGP0W6Ek45F-1"
 cover: /images/work/obye/cover.png
 ---
 
-## Konteks
+## Context
 
-Capstone project Bangkit Academy 2024 Batch 2, dikerjakan tim lintas jalur selama
-fase capstone. Repositori tim terbagi tiga: `MLTrain` (model + API prediksi),
-`akun-management`, dan `android-api`.
+Bangkit Academy 2024 Batch 2 capstone project, built by a cross-path team
+during the capstone phase. The team's repositories are split three ways:
+`MLTrain` (model + prediction API), `akun-management`, and `android-api`.
 
-Saya sebagai Machine Learning bertanggung jawab untuk melakukan data scraping, 
-data preprocessing, data training, model evaluation, dan deployment model ke Cloud Run.
+As the Machine Learning member, I was responsible for data scraping, data
+preprocessing, model training, model evaluation, and deploying the model to
+Cloud Run.
 
-## Masalah
+## Problem
 
-Banyak orang ingin mencapai berat badan yang ideal namun tidak mengetahui faktor-faktor
-yang memengaruhi berat badan mereka, ataupun bagaimana cara mencapai berat badan yang ideal. 
+Many people want to reach a healthy weight but do not know which factors affect
+their weight, or how to get there.
 
-## Pendekatan & Keputusan Teknis
+## Approach & Technical Decisions
 
-Model TensorFlow memetakan **18 fitur** gaya hidup ke **7 tingkat obesitas**,
-dibungkus sebagai REST API dan dideploy ke Cloud Run.
+A TensorFlow model maps **18 lifestyle features** to **7 obesity levels**,
+wrapped as a REST API and deployed to Cloud Run.
 
-- **Tiga kelompok fitur** — demografi & fisik, kebiasaan makan, dan perilaku
-  harian (aktivitas, asupan air, transportasi)
-- **Tiga endpoint** — `GET /` status, `POST /predict` klasifikasi,
-  `GET /predict/{id}` ambil riwayat
-- **Setiap prediksi disimpan ke Cloud SQL** — memberi pengguna riwayat, dan
-  memberi tim data nyata untuk melatih ulang model
+- **Three feature groups**: demographics & physical, eating habits, and daily
+  behavior (activity, water intake, transportation)
+- **Three endpoints**: `GET /` status, `POST /predict` classification,
+  `GET /predict/{id}` history lookup
+- **Every prediction is stored in Cloud SQL**, which gives users a history and
+  gives the team real data to retrain the model
 
-## Hasil
+## Results
 
-Model menggunakan RandomForestClassifier dengan akurasi 0.953 pada data uji
-yang merupakan akurasi tertinggi dibandingkan algoritma lainnya seperti 
-KNeighborsClassifier, SVC, DecisionTreeClassifier, AdaBoostClassifier,
-GradientBoostingClassifier, dan SGDClassifier.  
+The model uses a RandomForestClassifier with 0.953 accuracy on the test set,
+the highest among the algorithms compared: KNeighborsClassifier, SVC,
+DecisionTreeClassifier, AdaBoostClassifier, GradientBoostingClassifier, and
+SGDClassifier.
 
-Proyek capstone, tidak dirilis ke publik.
+A capstone project, not released to the public.

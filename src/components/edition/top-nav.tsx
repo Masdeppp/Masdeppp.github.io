@@ -15,22 +15,22 @@ export function TopNav({ first, email }: { first: string; email: string }) {
   if (path === "/") return null;
 
   return (
-    <nav className="topnav" aria-label="Navigasi">
+    <nav className="topnav" aria-label="Navigation">
       <Link href="/" className="topnav__logo">
         {first.toLowerCase()}
       </Link>
       <div className="topnav__links">
-        <Link href="/#koleksi">
-          <Roll>Koleksi</Roll>
+        <Link href="/#collection">
+          <Roll>Collection</Roll>
         </Link>
         <Link href="/journey/">
-          <Roll>Perjalanan</Roll>
+          <Roll>Journey</Roll>
         </Link>
         <Link href="/achievements/">
-          <Roll>Prestasi</Roll>
+          <Roll>Achievements</Roll>
         </Link>
         <a className="topnav__talk" href={`mailto:${email}`}>
-          <Roll>Ngobrol↗</Roll>
+          <Roll>Let’s talk↗</Roll>
         </a>
       </div>
     </nav>

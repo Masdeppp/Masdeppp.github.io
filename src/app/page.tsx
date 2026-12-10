@@ -39,11 +39,11 @@ export default function Home() {
 
       <Statement text={p.bio.short} stats={getHeadlineStats()} />
 
-      <section className="koleksi" id="koleksi" aria-label="Koleksi proyek">
+      <section className="koleksi" id="collection" aria-label="Project collection">
         <div className="koleksi__intro">
           {tape && <Pita group={tape} variant="selotip" />}
           <p className="koleksi__lede">
-            Tiap proyek adalah satu kartu: masalah, data, label, metrik. Kumpulkan semuanya untuk membuka kartu emas.
+            Every project is a card: the problem, the data, the labels, the metrics. Collect them all to unlock the gold card.
           </p>
         </div>
         <Collection goldId={gold.id} total={cards.length - 1}>

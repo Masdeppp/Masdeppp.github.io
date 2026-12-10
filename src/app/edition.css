@@ -402,30 +402,21 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 .mcard__back-top { top: 35px; }
 .mcard__back-bottom { bottom: 23px; }
 
-.mcard__head { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; }
+/* Muka kartu dibuat ringkas: domain, visual, judul, nomor. Judul selalu
+   duduk tepat di atas baris nomor, jadi semua kartu sejajar. */
+.mcard__front { display: flex; flex-direction: column; }
+.mcard__head { display: flex; justify-content: flex-end; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; }
 .mcard__type { padding: 3px 8px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); }
-.mcard__media { display: block; height: 146px; margin-top: 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+.mcard__media { display: block; flex: none; height: 232px; margin-top: 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
 .mcard__media svg { width: 100%; height: 100%; }
 .mcard__title {
   display: block;
-  margin-top: 13px;
+  margin: auto 0 34px;
   font-family: var(--font-display);
-  font-size: min(48px, calc(244px / (var(--len, 8) * 0.4)));
+  font-size: min(56px, calc(244px / (var(--len, 8) * 0.4)));
   line-height: 0.82;
   letter-spacing: -0.02em;
   white-space: nowrap;
-}
-.mcard__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 10px; font-size: 0.86rem; font-weight: 600; line-height: 1.15; }
-.mcard__facts > span { display: block; }
-.mcard__facts small { display: block; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; opacity: 0.6; }
-.mcard__stat {
-  display: block;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1.3px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.25;
 }
 .mcard__foot { position: absolute; left: 10px; right: 10px; bottom: 5px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.62rem; opacity: 0.7; }
 .mcard__foot b { font: 0.85rem/1 system-ui, sans-serif; letter-spacing: 1px; }

@@ -192,12 +192,12 @@ export function Collection({
     <>
       <div className="koleksi__bar">
         <p className="koleksi__title">
-          Koleksi<em>model cards</em>
+          Collection<em>model cards</em>
         </p>
-        <span className="koleksi__hint">scroll untuk membuka · klik kartu untuk masuk</span>
+        <span className="koleksi__hint">scroll to reveal · click a card to open</span>
         <p className={`koleksi__count${gold ? " is-gold" : ""}`} aria-live="polite">
           <b>{count}</b>
-          <span>/ {total} {gold ? "· kartu emas terbuka ↓" : "kartu terkumpul"}</span>
+          <span>/ {total} {gold ? "· gold card unlocked ↓" : "cards collected"}</span>
           <span className="koleksi__meter" aria-hidden="true">
             <i style={{ width: `${(count / total) * 100}%` }} />
           </span>

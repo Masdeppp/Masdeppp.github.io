@@ -10,12 +10,12 @@
       "periodStart": "2024-09-06",
       "periodEnd": "2024-12-31",
       "scale": "national",
-      "description": "Program akademi 4 bulan penuh waktu di bawah kurikulum Google, bagian dari MSIB Kampus Merdeka. Lulus di jalur Machine Learning dengan 23 sertifikat kursus pendukung.",
+      "description": "A 4-month, full-time academy program under a Google curriculum, part of MSIB Kampus Merdeka. Graduated from the Machine Learning path with 23 supporting course certificates.",
       "credentialId": "BA24/GRAD/XXV-01/M312B4KY1057",
-      "verifyUrl": "TODO — unggah PDF sertifikat ke /public/certificates/bangkit-2024.pdf",
+      "verifyUrl": "TODO — upload the certificate PDF to /public/certificates/bangkit-2024.pdf",
       "skills": ["TensorFlow", "Deep Learning", "Computer Vision", "NLP", "GANs"],
       "relatedWork": "obye",
-      "childrenLabel": "23 sertifikat kursus pendukung",
+      "childrenLabel": "23 supporting course certificates",
       "children": [
         {
           "group": "Machine Learning Specialization",
@@ -46,7 +46,7 @@
           "group": "TensorFlow: Data and Deployment",
           "issuer": "DeepLearning.AI",
           "type": "courses",
-          "note": "Deployment model ke browser, perangkat mobile, dan pipeline data",
+          "note": "Deploying models to the browser, mobile devices, and data pipelines",
           "courses": [
             { "title": "Browser-based Models with TensorFlow.js", "date": "2024-11-10", "verifyUrl": "https://coursera.org/verify/9CDMY2PGNSK7" },
             { "title": "Device-based Models with TensorFlow Lite", "date": "2024-11-13", "verifyUrl": "https://coursera.org/verify/H74OHDZGYMRC" },
@@ -64,7 +64,7 @@
           ]
         },
         {
-          "group": "Generative AI & Fondasi Matematika",
+          "group": "Generative AI & Math Foundations",
           "issuer": "DeepLearning.AI",
           "type": "courses",
           "courses": [
@@ -84,14 +84,14 @@
           ]
         },
         {
-          "group": "Fondasi Software Engineering",
+          "group": "Software Engineering Foundations",
           "issuer": "Dicoding Indonesia",
           "type": "courses",
           "courses": [
-            { "title": "Pengenalan ke Logika Pemrograman (Programming Logic 101)", "date": "2024-09-13", "verifyUrl": "https://www.dicoding.com/certificates/2VX3RQRDVZYQ" },
-            { "title": "Memulai Dasar Pemrograman untuk Menjadi Pengembang Software", "date": "2024-09-13", "verifyUrl": "https://www.dicoding.com/certificates/EYX4VW07RZDL", "note": "Nilai akhir 95" },
-            { "title": "Belajar Dasar Git dengan GitHub", "date": "2024-09-16", "verifyUrl": "https://www.dicoding.com/certificates/1RXYL5MVQPVM" },
-            { "title": "Belajar Analisis Data dengan Python", "date": "2024-10-06", "verifyUrl": "https://www.dicoding.com/certificates/KEXLY9R7WZG2" }
+            { "title": "Programming Logic 101", "date": "2024-09-13", "verifyUrl": "https://www.dicoding.com/certificates/2VX3RQRDVZYQ" },
+            { "title": "Getting Started with Programming Basics to Become a Software Developer", "date": "2024-09-13", "verifyUrl": "https://www.dicoding.com/certificates/EYX4VW07RZDL", "note": "Final score 95" },
+            { "title": "Learn Git Basics with GitHub", "date": "2024-09-16", "verifyUrl": "https://www.dicoding.com/certificates/1RXYL5MVQPVM" },
+            { "title": "Learn Data Analysis with Python", "date": "2024-10-06", "verifyUrl": "https://www.dicoding.com/certificates/KEXLY9R7WZG2" }
           ]
         }
       ]

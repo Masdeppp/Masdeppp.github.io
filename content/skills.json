@@ -6,32 +6,32 @@
         {
           "name": "Python",
           "level": "advanced",
-          "note": "untuk data & ML; di luar itu intermediate"
+          "note": "for data & ML; intermediate elsewhere"
         },
         {
           "name": "TensorFlow / Keras",
           "level": "intermediate",
-          "note": "training, fine-tuning, deployment ke API"
+          "note": "training, fine-tuning, deploying behind an API"
         },
         {
           "name": "scikit-learn",
           "level": "intermediate",
-          "note": "TF-IDF, cosine similarity, model klasik"
+          "note": "TF-IDF, cosine similarity, classic models"
         },
         {
           "name": "NLP",
           "level": "intermediate",
-          "note": "Bahasa Indonesia, multi-label"
+          "note": "Indonesian, multi-label"
         },
         {
           "name": "Computer Vision",
           "level": "beginner",
-          "note": "dari kursus bersertifikat"
+          "note": "from certified courses"
         },
         {
           "name": "GANs / Generative AI",
           "level": "beginner",
-          "note": "dari kursus bersertifikat"
+          "note": "from certified courses"
         }
       ]
     },
@@ -41,12 +41,12 @@
         {
           "name": "Laravel / PHP",
           "level": "intermediate",
-          "note": "tiga sistem web dengan RBAC"
+          "note": "three web systems with RBAC"
         },
         {
           "name": "REST API",
           "level": "intermediate",
-          "note": "jalur integrasi model ML ke aplikasi"
+          "note": "how ML models plug into apps"
         },
         {
           "name": "Authentication & Authorization",
@@ -56,7 +56,7 @@
         {
           "name": "FastAPI / Flask",
           "level": "intermediate",
-          "note": "menyajikan model ML sebagai service"
+          "note": "serving ML models as a service"
         },
         {
           "name": "MySQL / PostgreSQL",
@@ -81,7 +81,7 @@
         {
           "name": "Blade (Laravel)",
           "level": "intermediate",
-          "note": "template engine Laravel"
+          "note": "Laravel template engine"
         },
         {
           "name": "Tailwind CSS / Bootstrap",
@@ -91,17 +91,17 @@
         {
           "name": "JavaScript",
           "level": "beginner",
-          "note": "interaktivitas dasar; bukan fokus utama"
+          "note": "basic interactivity; not a main focus"
         },
         {
           "name": "Next.js / React",
           "level": "beginner",
-          "note": "dipelajari lewat portfolio ini"
+          "note": "learned by building this portfolio"
         },
         {
           "name": "Figma",
           "level": "intermediate",
-          "note": "mendesain sendiri sebelum coding"
+          "note": "designing my own screens before coding"
         }
       ]
     }
