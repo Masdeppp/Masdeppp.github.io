@@ -12,8 +12,9 @@ import { land, launch, pendingReturn, plainClick, reducedMotion } from "./flight
  * - Daftar yang sudah terkumpul disimpan di localStorage, jadi kunjungan
  *   berikutnya melanjutkan koleksi yang sama.
  * - Kartu emas terkunci sampai semua kartu lain terkumpul.
- * - Klik kartu yang sudah terbuka → tirai naik menutup layar, halaman
- *   proyek dipasang di baliknya, lalu tirai pergi (lihat flight.ts).
+ * - Klik kartu yang sudah terbuka → kartu membesar ke tengah, tirai
+ *   menutup, halaman proyek dipasang, lalu kartu meluncur ke slotnya
+ *   (lihat flight.ts).
  */
 
 export const STORE_KEY = "koleksi:v1";
@@ -146,7 +147,7 @@ export function Collection({
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerout", leave);
 
-    // Klik: kartu tertutup → dibalik dulu; terbuka → tirai ke halamannya.
+    // Klik: kartu tertutup → dibalik dulu; terbuka → terbang ke halamannya.
     const click = (e: MouseEvent) => {
       const card = (e.target as HTMLElement).closest<HTMLElement>(".mcard");
       if (!card) return;
@@ -166,7 +167,8 @@ export function Collection({
     el.addEventListener("click", click, true);
 
     // Pulang dari halaman proyek: selagi tirai masih menutup layar, gulir
-    // ke kartu yang tadi dibuka, lalu beri tahu tirai bahwa beranda siap.
+    // ke kartu yang tadi dibuka, lalu beri tahu tirai bahwa kartu itulah
+    // tempat salinan kartu mendarat.
     const back = pendingReturn();
     const target = back ? el.querySelector<HTMLElement>(`[data-card="${back}"]`) : null;
     if (target) {
@@ -174,7 +176,7 @@ export function Collection({
       window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
     }
     paint();
-    if (back) requestAnimationFrame(() => land());
+    if (back) requestAnimationFrame(() => land(target));
 
     return () => {
       window.removeEventListener("scroll", ask);

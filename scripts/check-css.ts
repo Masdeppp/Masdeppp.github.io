@@ -33,7 +33,6 @@ const EXTERNAL = new Set([
   "--k",    // pembesaran kartu di koleksi, collection.tsx
   "--sw",   // lebar slot kartu, di-set pada .koleksi__stage
   "--pita-dur", // lama satu putaran pita toolbox, page.tsx
-  "--tirai-accent", // warna judul di tirai, flight.ts
   "--len",  // panjang judul kartu, untuk menyesuaikan ukuran huruf
 ]);
 

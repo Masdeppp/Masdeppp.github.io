@@ -9,13 +9,14 @@ import { markCollected } from "./collection";
 /**
  * Bingkai halaman proyek (dan halaman lain yang dibuka dari kartu).
  *
- * Halaman ini dibuka di balik tirai (flight.ts): latar warna kartu dan
- * kartunya sudah terpasang miring di slot kiri atas. Begitu tergambar,
- * halaman memberi tahu tirai (land) supaya tirai naik meninggalkan
- * layar, lalu judul naik huruf per huruf (kelas .is-in).
+ * Halaman ini dibuka di balik tirai (flight.ts) sementara kartu yang
+ * diklik menunggu besar di tengah layar. Begitu tergambar, halaman
+ * memberi tahu flight.ts (land) di mana kartu slotnya; tirai pergi, kartu
+ * meluncur ke slot kiri atas, lalu judul naik huruf per huruf (.is-in).
  *
- * Tombol ×, "← Koleksi", dan Esc kembali ke beranda lewat tirai yang
- * sama. Kartu "berikutnya" di bawah halaman juga membuka lewat tirai.
+ * Tombol ×, "← Koleksi", dan Esc membalik gerak itu: kartu membesar ke
+ * tengah lalu kembali ke tempatnya di koleksi. Kartu "berikutnya" di
+ * bawah halaman membuka dengan gerak yang sama seperti dari koleksi.
  */
 export function ProjectShell({
   id,
@@ -50,7 +51,7 @@ export function ProjectShell({
       window.addEventListener(SETTLED, docked, { once: true });
       // Tirai mulai naik; judul ikut naik saat tirai setengah jalan.
       requestAnimationFrame(() => {
-        land();
+        land(el.querySelector<HTMLElement>(".mcard.is-dock"));
         t = window.setTimeout(() => el.classList.add("is-in"), 450);
       });
     } else {

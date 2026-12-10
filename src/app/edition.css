@@ -431,7 +431,8 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
    ANIMASI KARTU → HALAMAN (lihat flight.ts)
    ============================================================ */
 #flight-layer { position: relative; z-index: 90; }
-/* Salinan kartu yang ditekan lalu meluncur ke slot, di atas tirai. */
+/* Salinan kartu yang membesar ke tengah lalu meluncur ke tempat barunya,
+   di atas tirai. */
 .mcard.flight__card {
   position: fixed;
   left: 0;
@@ -444,28 +445,9 @@ a:hover .roll > span, a:focus-visible .roll > span, .roll:hover > span { transfo
 }
 .flight__card .mcard__face { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22); }
 /* Tirai: lapisan gelap yang naik dari bawah menutup layar, lalu terus
-   naik meninggalkan layar setelah halaman berganti. Isinya digeser
-   berlawanan arah supaya tulisan terlihat diam di tempat. */
+   naik meninggalkan layar setelah halaman berganti. */
 .tirai { position: fixed; inset: 0; z-index: 95; overflow: hidden; }
-.tirai__wrap { position: absolute; inset: 0; overflow: hidden; background: var(--night); color: var(--chalk); transform: translateY(100%); }
-.tirai__inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform: translateY(-100%); }
-.tirai__text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 0.28em;
-  margin: 0;
-  padding: 0 var(--gutter);
-  font-size: clamp(2rem, 5vw, 4.6rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  text-align: center;
-}
-.tirai__mask { display: inline-block; overflow: hidden; padding: 0.08em 0 0.16em; }
-.tirai__mask > span { display: inline-block; transform: translateY(105%); }
-.tirai__mask--title { font-family: var(--font-display); font-weight: 400; font-size: 1.6em; line-height: 0.8; letter-spacing: -0.03em; color: var(--tirai-accent, var(--lime)); }
+.tirai__wrap { position: absolute; inset: 0; background: var(--night); transform: translateY(100%); }
 
 /* ============================================================
    HALAMAN PROYEK

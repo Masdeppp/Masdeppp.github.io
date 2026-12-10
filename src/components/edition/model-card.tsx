@@ -103,8 +103,6 @@ export function ModelCard({
       style={vars}
       data-card={card.id}
       data-color={c.bg}
-      data-title={card.title}
-      data-no={card.kind === "gold" ? "emas" : String(card.no).padStart(2, "0")}
       aria-label={`${card.title}: ${card.type}, ${card.stat}`}
       aria-disabled={locked || undefined}
       tabIndex={locked ? -1 : undefined}
