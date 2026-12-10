@@ -502,6 +502,18 @@ a:hover > .brand .brand__mark, a:focus-visible > .brand .brand__mark {
 .flight__card .mcard__face { box-shadow: 0 40px 90px -10px rgba(0, 0, 0, 0.5), 0 14px 26px -10px rgba(0, 0, 0, 0.4); }
 /* Tirai: lapisan gelap yang naik dari bawah menutup layar, lalu terus
    naik meninggalkan layar setelah halaman berganti. */
+/* PINDAH HALAMAN LEWAT MENU (flight.ts turn): tidak ada layar kosong.
+   Halaman tujuan naik dari bawah menutupi halaman lama; halaman lama
+   terdorong sedikit ke atas dan meredup ke hitam di belakangnya. Hanya
+   berlaku selama html.is-turning, jadi animasi kartu tidak terpengaruh. */
+html.is-turning::view-transition { background: var(--night); }
+html.is-turning::view-transition-old(root),
+html.is-turning::view-transition-new(root) { mix-blend-mode: normal; backface-visibility: hidden; }
+html.is-turning::view-transition-old(root) { animation: halaman-pergi 1s cubic-bezier(0.76, 0, 0.24, 1) both; }
+html.is-turning::view-transition-new(root) { animation: halaman-datang 1s cubic-bezier(0.76, 0, 0.24, 1) both; }
+@keyframes halaman-pergi { to { transform: translateY(-6%) scale(0.98); opacity: 0.3; } }
+@keyframes halaman-datang { from { transform: translateY(100%); } }
+
 .tirai { position: fixed; inset: 0; z-index: 95; overflow: hidden; }
 .tirai__wrap { position: absolute; inset: 0; background: var(--night); transform: translateY(100%); }
 /* Tirai ikut warna dasar kartu (--tirai, di-set flight.ts), tapi satu tingkat

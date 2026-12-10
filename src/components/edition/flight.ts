@@ -217,42 +217,43 @@ export function pendingReturn(): string | null {
 }
 
 /**
- * Menu → halaman lain: tirai saja, tanpa kartu. Tirai naik menutup layar,
- * router pindah, lalu tirai pergi begitu alamat sudah berganti dan halaman
- * baru tergambar (paling lama 4 detik, untuk koneksi lambat). `tint` = warna
- * #rrggbb tirai; tanpa tint tirainya hitam malam.
- * Mengembalikan false kalau animasi tidak dijalankan (biarkan tautan biasa).
+ * Menu → halaman lain, tanpa layar kosong di tengah: halaman tujuan naik
+ * dari bawah menutupi halaman lama, sementara halaman lama terdorong sedikit
+ * ke atas dan meredup (CSS di edition.css, html.is-turning). Memakai View
+ * Transitions API: browser memotret halaman lama, router pindah, lalu kedua
+ * potret dianimasikan. Peramban tanpa API ini (atau gerak dikurangi) pindah
+ * biasa. Mengembalikan false kalau animasi tidak dijalankan.
  */
-export function turn(href: string, router: Router, tint?: string) {
-  if (active || reducedMotion()) return false;
-  // Tautan ke halaman yang sedang dibuka: tidak ada yang perlu ditutupi.
+export function turn(href: string, router: Router) {
+  if (active || reducedMotion() || typeof document.startViewTransition !== "function") return false;
+  // Tautan ke halaman yang sedang dibuka: tidak ada yang perlu dianimasikan.
   if (new URL(href, location.href).pathname === location.pathname) return false;
-  const l = layer();
-  if (!l) return false;
   active = true;
-  const { root, wrap } = curtain(tint);
-  l.append(root);
-  const opts = { duration: CURTAIN, easing: EXPO_IN_OUT, fill: "forwards" as const };
   const from = location.pathname;
-  const arrived = () =>
-    new Promise<void>((res) => {
-      const t0 = performance.now();
-      const tick = () => {
-        if (location.pathname !== from || performance.now() - t0 > 4000) {
-          requestAnimationFrame(() => requestAnimationFrame(() => res()));
-        } else window.setTimeout(tick, 40);
-      };
-      tick();
-    });
-  wrap
-    .animate([{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }], opts)
-    .finished.then(() => {
-      router.push(href);
-      return arrived();
-    })
-    .then(() => wrap.animate([{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], opts).finished)
-    .finally(() => {
-      root.remove();
+  const html = document.documentElement;
+  html.classList.add("is-turning");
+  // Potret halaman baru diambil setelah janji ini selesai: tunggu alamat
+  // berganti (halaman baru sudah dipasang), paling lama 3 detik. Jangan
+  // menunggu requestAnimationFrame di sini: selama transisi menunggu,
+  // browser tidak menggambar frame, jadi rAF tidak akan pernah datang.
+  const vt = document.startViewTransition(
+    () =>
+      new Promise<void>((res) => {
+        router.push(href);
+        const t0 = performance.now();
+        const tick = () => {
+          if (location.pathname !== from || performance.now() - t0 > 3000) window.setTimeout(res, 0);
+          else window.setTimeout(tick, 20);
+        };
+        tick();
+      })
+  );
+  // Kalau transisi dibatalkan browser, halaman tetap pindah; cukup bereskan.
+  vt.ready.catch(() => {});
+  vt.finished
+    .catch(() => {})
+    .then(() => {
+      html.classList.remove("is-turning");
       active = false;
       window.dispatchEvent(new Event(SETTLED));
     });

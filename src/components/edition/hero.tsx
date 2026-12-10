@@ -6,8 +6,6 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { glideTo, plainClick, reducedMotion, turn } from "./flight";
 import { Brand } from "./brand";
 
-/** Token warna tiap peran; tirai menu memakai warna peran yang sedang tampil. */
-const ROLE_TINT = ["--lime", "--pink", "--blue", "--orange"];
 
 /**
  * HERO — sampul halaman depan.
@@ -58,7 +56,7 @@ export function Hero({
   const wrap = useRef<HTMLElement>(null);
 
   // Menu: tautan di halaman yang sama digulir halus; pindah halaman lewat
-  // tirai berwarna peran yang sedang tampil (bukan langsung "berkedip").
+  // turn(): halaman tujuan naik menutupi sampul (bukan langsung "berkedip").
   const glide = (e: MouseEvent<HTMLAnchorElement>, to: () => HTMLElement | number | null) => {
     if (!plainClick(e.nativeEvent)) return;
     const t = to();
@@ -68,8 +66,7 @@ export function Hero({
   };
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!plainClick(e.nativeEvent)) return;
-    const tint = getComputedStyle(document.documentElement).getPropertyValue(ROLE_TINT[role]).trim();
-    if (turn(href, router, tint)) e.preventDefault();
+    if (turn(href, router)) e.preventDefault();
   };
   const stage = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(0);

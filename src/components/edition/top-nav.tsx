@@ -18,7 +18,7 @@ export function TopNav({ first, email }: { first: string; email: string }) {
   const router = useRouter();
   if (path === "/") return null;
 
-  // Pindah halaman lewat tirai hitam, bukan langsung berganti.
+  // Pindah halaman lewat turn(): halaman tujuan naik menutupi halaman ini.
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!plainClick(e.nativeEvent)) return;
     if (turn(href, router)) e.preventDefault();
