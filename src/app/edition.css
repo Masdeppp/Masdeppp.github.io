@@ -879,7 +879,7 @@ body:has(.proj) .ajak { display: none; }
   -webkit-mask-image: linear-gradient(transparent, #000 26px);
   mask-image: linear-gradient(transparent, #000 26px);
 }
-.bab.is-pin .bab__track { display: flex; height: 100%; transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1); will-change: transform; }
+.bab.is-pin .bab__track { display: flex; gap: 24px; height: 100%; transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1); will-change: transform; }
 /* HP: lintasan mengikuti scroll langsung (dihaluskan JS), tanpa transisi waktu. */
 .bab.is-pin.is-scrub .bab__track { transition: none; }
 .bab.is-pin .bab__panel { flex: 0 0 100%; height: 100%; margin: 0; padding-right: 56px; display: flex; flex-direction: column; }

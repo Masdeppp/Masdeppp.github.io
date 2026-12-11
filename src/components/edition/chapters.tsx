@@ -21,6 +21,10 @@ export type Chapter = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+// Jarak antarpanel di lintasan (sama dengan gap .bab__track di CSS): sudut
+// kartu bab berikutnya (menjorok 7px ke kiri) tidak mengintip di tepi kanan.
+const GAP = 24;
+const shift = (x: number) => `translate3d(calc(${(-x * 100).toFixed(3)}% - ${(x * GAP).toFixed(1)}px), 0, 0)`;
 
 type Seg = { start: number; slide: number; lead: number; act: number; over: number; steps: HTMLElement[] };
 
@@ -91,7 +95,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
     const setActive = (i: number, on: boolean) => {
       if (i !== active) {
         active = i;
-        if (!scrub) track.style.transform = `translate3d(${-i * 100}%, 0, 0)`;
+        if (!scrub) track.style.transform = shift(i);
         mark(i);
       }
       near = on;
@@ -99,7 +103,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       panels.forEach((p, k) => p.classList.toggle("is-on", on && (scrub ? Math.abs(posWant - k) < 1 : k === i)));
     };
     const placeTrack = () => {
-      track.style.transform = `translate3d(${(-pos * 100).toFixed(3)}%, 0, 0)`;
+      track.style.transform = shift(pos);
     };
 
     const apply = (k: number) => {
@@ -170,8 +174,8 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       // bilah alamat HP muncul/hilang.
       const vh = stage.offsetHeight;
       const viewH = view.clientHeight;
-      // HP: geser antarbab digosok scroll (bukan satu gerak 1 detik), dengan
-      // jarak scroll yang lebih panjang.
+      // HP: geser antarbab digosok scroll (bukan satu gerak 1 detik), sejauh
+      // lebar layar, jadi panel bergerak secepat jari.
       const sc = window.innerWidth <= 760;
       if (sc !== scrub) {
         scrub = sc;
@@ -198,12 +202,14 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
         const over = Math.max(0, Math.ceil(need(k) - viewH));
         // Panel yang tetap kepanjangan: diam dulu setelah tiba, lalu
         // tergulir lebih pelan dari scroll halaman.
-        const slide = scrub && k > 0 ? vh * 0.6 : 0;
-        const lead = k === 0 ? 0 : over && !steps.length ? vh * 0.3 : vh * 0.12;
-        const act = Math.max(over * 1.5, steps.length * vh * (scrub ? 0.36 : 0.26));
+        const slide = scrub && k > 0 ? view.clientWidth : 0;
+        const lead = k === 0 ? 0 : over && !steps.length ? vh * 0.3 : vh * (scrub ? 0.08 : 0.12);
+        const act = Math.max(over * 1.5, steps.length * vh * 0.26);
         // Bab terakhir diam lebih lama: geser masuknya (1 detik) selesai
         // dulu sebelum panggung ikut tergulir pergi.
-        const dwell = k === panels.length - 1 ? vh * 0.75 : steps.length ? vh * 0.5 : vh * 0.45;
+        const dwell = scrub
+          ? k === panels.length - 1 ? vh * 0.5 : vh * 0.3
+          : k === panels.length - 1 ? vh * 0.75 : steps.length ? vh * 0.5 : vh * 0.45;
         const g = { start: acc, slide, lead, act, over, steps };
         acc += slide + lead + act + dwell;
         return g;
