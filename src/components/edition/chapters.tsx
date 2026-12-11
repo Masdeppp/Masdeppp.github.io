@@ -137,19 +137,28 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       let acc = 0;
       // Panel teks yang tidak muat selayar (atau berisi tabel) memakai huruf
       // biasa selebar kolom baca, tanpa angka besar di kanan.
+      // Tinggi isi yang sebenarnya: ruang bawah ekstra (yang menggeser isi
+      // sedikit di atas tengah) tidak ikut dihitung, supaya panel yang muat
+      // tidak dianggap kepanjangan lalu ikut tergulir.
+      const need = (k: number) =>
+        inners[k].offsetHeight - Math.max(0, parseFloat(getComputedStyle(inners[k]).paddingBottom) - 16);
       panels.forEach((p) => p.classList.remove("is-tall"));
       const tall = panels.map(
-        (p, k) => !p.querySelector(".bab__steps") && (inners[k].offsetHeight > viewH || !!p.querySelector("table"))
+        (p, k) => !p.querySelector(".bab__steps") && (need(k) > viewH || !!p.querySelector("table"))
       );
       panels.forEach((p, k) => p.classList.toggle("is-tall", tall[k]));
       segs = panels.map((p, k) => {
         // Teks sesudah kartu ikut naik paling akhir, supaya tidak tertimpa
         // kartu yang sedang naik.
         const steps = [...p.querySelectorAll<HTMLElement>(".bab__step, .bab__after")];
-        const over = Math.max(0, Math.ceil(inners[k].offsetHeight - viewH));
-        const lead = k === 0 ? 0 : vh * 0.12;
-        const act = Math.max(over, steps.length * vh * 0.26);
-        const dwell = k === panels.length - 1 ? vh * 0.3 : steps.length ? vh * 0.5 : vh * 0.4;
+        const over = Math.max(0, Math.ceil(need(k) - viewH));
+        // Panel yang tetap kepanjangan: diam dulu setelah tiba, lalu
+        // tergulir lebih pelan dari scroll halaman.
+        const lead = k === 0 ? 0 : over && !steps.length ? vh * 0.3 : vh * 0.12;
+        const act = Math.max(over * 1.5, steps.length * vh * 0.26);
+        // Bab terakhir diam lebih lama: geser masuknya (1 detik) selesai
+        // dulu sebelum panggung ikut tergulir pergi.
+        const dwell = k === panels.length - 1 ? vh * 0.75 : steps.length ? vh * 0.5 : vh * 0.45;
         const g = { start: acc, lead, act, over, steps };
         acc += lead + act + dwell;
         return g;
