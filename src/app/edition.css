@@ -317,6 +317,17 @@ body.has-dock .float-logo, body:has(.proj) .float-logo { display: none; }
 .js .tentang__stats.is-on { opacity: 1; transform: none; }
 .tentang__stats li { padding: 14px 20px; border: var(--bw) solid #3a3a3a; border-radius: 18px; font-size: 0.85rem; color: #a9a9a4; }
 .tentang__stats b { display: block; margin-bottom: 6px; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 3.8vw, 3.4rem); line-height: 0.8; letter-spacing: -0.02em; color: var(--chalk); }
+/* HP: kalimat dan ketiga angka harus muat dalam satu layar yang menempel,
+   sebagai satu kelompok di tengah layar (tanpa celah kosong besar di antara
+   keduanya di HP yang tinggi). Angka berjajar dalam kolom sama lebar
+   (berapa pun jumlahnya), bukan kotak bertumpuk dengan lebar berbeda-beda. */
+@media (max-width: 600px) {
+  .tentang__stage { justify-content: center; padding: 76px var(--gutter) 24px; }
+  .tentang__text { margin-top: 0; font-size: clamp(1.4rem, 6.4vw, 1.75rem); line-height: 1.12; }
+  .tentang__stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 36px 0 0; }
+  .tentang__stats li { padding: 12px 12px 14px; border-radius: 14px; font-size: 0.72rem; line-height: 1.25; }
+  .tentang__stats b { margin-bottom: 8px; font-size: 2.2rem; }
+}
 
 /* ============================================================
    KOLEKSI

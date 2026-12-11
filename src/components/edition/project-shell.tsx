@@ -78,10 +78,24 @@ export function ProjectShell({
     // tirai menutup, lalu router.replace memasang beranda di entri yang sama.
     // Kalau peramban sudah menganimasikan sendiri (geser-kembali di iOS),
     // atau tujuannya bukan beranda, biarkan Next bekerja seperti biasa.
+    // Tepat setelah popstate, peramban memulihkan posisi gulir beranda
+    // (misalnya 5.600px, tempat kartu tadi diklik) ke halaman kartu yang
+    // masih tampil, sehingga halaman melompat ke bawah dan kartu
+    // "berikutnya" sempat terlihat di balik tirai. Matikan pemulihan itu
+    // untuk entri ini dan tahan posisi gulir sampai beranda dipasang;
+    // beranda sendiri menggulir ke kartunya (collection.tsx).
+    let hold: (() => void) | null = null;
     const pop = (e: PopStateEvent) => {
       if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) return false;
       if (flightActive() || reducedMotion() || location.pathname !== "/") return false;
       if (!el.querySelector(".mcard.is-dock")) return false;
+      const y = window.scrollY;
+      history.scrollRestoration = "manual";
+      window.addEventListener(SETTLED, () => (history.scrollRestoration = "auto"), { once: true });
+      hold = () => {
+        if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
+      };
+      window.addEventListener("scroll", hold);
       depart(id, router, "/" + location.search + location.hash, { replace: true });
       return true;
     };
@@ -94,6 +108,7 @@ export function ProjectShell({
       el.removeEventListener("click", next, true);
       window.removeEventListener("keydown", esc);
       if (w.__kartuKembali === pop) delete w.__kartuKembali;
+      if (hold) window.removeEventListener("scroll", hold);
       window.removeEventListener(SETTLED, docked);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
