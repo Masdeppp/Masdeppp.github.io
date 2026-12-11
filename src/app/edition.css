@@ -1058,6 +1058,20 @@ body:has(.proj) .ajak { display: none; }
 .topnav__logo { font-family: var(--font-display); font-size: 3rem; line-height: 0.8; letter-spacing: -0.02em; color: inherit; }
 .topnav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; margin-left: auto; }
 .topnav__links a { color: inherit; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+/* Angka jumlah kartu: bulatan seperti di sampul, warnanya dibalik (menu tinta). */
+.topnav__links sup {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: -2px 0 0 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
 body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
 @media (max-width: 600px) {
   .topnav { inset: 28px 16px auto; }

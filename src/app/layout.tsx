@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/content";
+import { getCollection } from "@/lib/edition";
 import { vina, inter, mono } from "./fonts";
 import { SiteFooter } from "@/components/site-chrome";
 import { TopNav } from "@/components/edition/top-nav";
@@ -67,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only">
           Skip to main content
         </a>
-        <TopNav first={p.name.split(" ")[0]} email={p.links.email} />
+        <TopNav first={p.name.split(" ")[0]} email={p.links.email} cards={getCollection().length - 1} />
         {children}
         <SiteFooter />
         {/* Lapisan animasi kartu. Hidup di layout supaya tidak hilang

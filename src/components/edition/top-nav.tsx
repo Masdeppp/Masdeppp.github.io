@@ -13,7 +13,7 @@ import { plainClick, turn } from "./flight";
  * Tidak tampil di beranda (sampul punya menunya sendiri) dan di halaman
  * yang dibuka dari kartu (pojoknya dipakai slot kartu dan tombol kembali).
  */
-export function TopNav({ first, email }: { first: string; email: string }) {
+export function TopNav({ first, email, cards }: { first: string; email: string; cards: number }) {
   const path = usePathname();
   const router = useRouter();
   const compact = useCompact();
@@ -34,6 +34,8 @@ export function TopNav({ first, email }: { first: string; email: string }) {
       <div className="topnav__links">
         <Link href="/#collection" onClick={(e) => go(e, "/#collection")}>
           <Roll>Collection</Roll>
+          {/* Jumlah kartu, sama dengan menu di sampul beranda. */}
+          <sup aria-label={`${cards} cards`}>{cards}</sup>
         </Link>
         <Link href="/achievements/" onClick={(e) => go(e, "/achievements/")}>
           <Roll>Achievements</Roll>
