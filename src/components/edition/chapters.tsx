@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { glideTo, plainClick, reducedMotion } from "./flight";
 
 export type ChapterStep = { title?: string; body?: ReactNode };
@@ -135,17 +135,21 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       const vh = window.innerHeight;
       const viewH = view.clientHeight;
       let acc = 0;
+      // Panel teks yang tidak muat selayar (atau berisi tabel) memakai huruf
+      // biasa selebar kolom baca, tanpa angka besar di kanan.
+      panels.forEach((p) => p.classList.remove("is-tall"));
+      const tall = panels.map(
+        (p, k) => !p.querySelector(".bab__steps") && (inners[k].offsetHeight > viewH || !!p.querySelector("table"))
+      );
+      panels.forEach((p, k) => p.classList.toggle("is-tall", tall[k]));
       segs = panels.map((p, k) => {
         // Teks sesudah kartu ikut naik paling akhir, supaya tidak tertimpa
         // kartu yang sedang naik.
         const steps = [...p.querySelectorAll<HTMLElement>(".bab__step, .bab__after")];
         const over = Math.max(0, Math.ceil(inners[k].offsetHeight - viewH));
-        const deco = p.querySelector<HTMLElement>(".bab__mark");
-        p.classList.remove("is-tall");
-        p.classList.toggle("is-tall", !!deco && inners[k].offsetHeight > viewH - deco.offsetHeight * 0.85);
         const lead = k === 0 ? 0 : vh * 0.12;
         const act = Math.max(over, steps.length * vh * 0.26);
-        const dwell = k === panels.length - 1 ? vh * 0.3 : vh * 0.5;
+        const dwell = k === panels.length - 1 ? vh * 0.3 : steps.length ? vh * 0.5 : vh * 0.4;
         const g = { start: acc, lead, act, over, steps };
         acc += lead + act + dwell;
         return g;
@@ -321,7 +325,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
                   {c.after && <div className={`mdx bab__text${c.steps?.length ? " bab__after" : ""}`}>{c.after}</div>}
                 </div>
                 {c.mark && (
-                  <span className="bab__mark" aria-hidden="true">
+                  <span className="bab__mark" aria-hidden="true" style={{ "--len": c.mark.length } as CSSProperties}>
                     {c.mark}
                   </span>
                 )}

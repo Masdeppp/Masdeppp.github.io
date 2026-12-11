@@ -843,7 +843,7 @@ body:has(.proj) .ajak { display: none; }
 }
 .bab.is-pin .bab__toc { position: static; align-self: stretch; }
 .bab.is-pin .bab__toc ol { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 0; border-bottom: var(--bw) solid var(--rule); }
-.bab.is-pin .bab__toc a { position: relative; padding-bottom: 14px; }
+.bab.is-pin .bab__toc a { position: relative; padding-bottom: 14px; white-space: nowrap; }
 .bab.is-pin .bab__toc a::after {
   content: "";
   position: absolute;
@@ -872,8 +872,18 @@ body:has(.proj) .ajak { display: none; }
   mask-image: linear-gradient(transparent, #000 26px);
 }
 .bab.is-pin .bab__track { display: flex; height: 100%; transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1); will-change: transform; }
-.bab.is-pin .bab__panel { flex: 0 0 100%; height: 100%; margin: 0; padding-right: 56px; }
-.bab.is-pin .bab__inner { padding: 34px 0 32px; will-change: transform; }
+.bab.is-pin .bab__panel { flex: 0 0 100%; height: 100%; margin: 0; padding-right: 56px; display: flex; flex-direction: column; }
+/* Isi panel ditengahkan tegak (sedikit di atas tengah), jadi panel pendek
+   tidak menyisakan layar kosong di bawahnya. Panel yang lebih tinggi dari
+   layar tetap mulai dari atas (margin auto menjadi 0). */
+.bab.is-pin .bab__inner { margin-block: auto; padding: 34px 0 7vh; will-change: transform; }
+.bab.is-pin .bab__title { font-size: clamp(3.2rem, 6vw, 7rem); }
+/* Panel teks pendek: huruf lebih besar, kolomnya menyisakan sisi kanan
+   untuk angka besar. Panel tinggi (.is-tall) kembali ke ukuran biasa. */
+.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__inner { max-width: 60cqw; }
+.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text :is(p:not(.jalan__stack), li) { font-size: clamp(1.2rem, 1.6vw, 1.6rem); line-height: 1.42; }
+.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::before { top: 0.22em; }
+.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::after { top: calc(0.22em + 5px); }
 .bab.is-pin .bab__inner > * { transition: opacity 0.7s var(--ease-out), transform 1s var(--ease-out); }
 .bab.is-pin .bab__inner > .bab__text { transition-delay: 0.14s; }
 .bab.is-pin .bab__panel:not(.is-on) .bab__inner > :not(.bab__steps, .bab__after) { opacity: 0; transform: translateX(-64px); }
@@ -882,9 +892,10 @@ body:has(.proj) .ajak { display: none; }
   display: block;
   position: absolute;
   right: 56px;
-  bottom: 40px;
+  top: calc(50% - 3.5vh);
+  margin-top: -0.5em;
   font-family: var(--font-display);
-  font-size: clamp(9rem, 20vw, 19rem);
+  font-size: min(calc(60cqw / var(--len, 2)), 46vh);
   line-height: 1;
   letter-spacing: -0.03em;
   color: transparent;

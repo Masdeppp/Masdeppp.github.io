@@ -28,7 +28,8 @@ export default function Journey() {
   // Tiap pengalaman jadi satu bab; tahun mulainya jadi hiasan di kanan.
   const chapters: Chapter[] = entries.map((e) => ({
     id: e.id,
-    label: e.title.replace(/\s*\(.*\)\s*$/, ""),
+    // Label daftar isi dipendekkan supaya lima bab muat satu baris.
+    label: e.title.replace(/\s*\(.*\)\s*$/, "").replace(/\bMachine Learning\b/g, "ML"),
     title: e.title,
     mark: e.startDate.slice(0, 4),
     meta: (
