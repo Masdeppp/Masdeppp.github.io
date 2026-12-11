@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { getProfile, getTimeline, getAchievements } from "./content";
 import { getAllWork, type WorkEntry } from "./work";
 
@@ -39,6 +41,8 @@ export type ModelCard = {
   title: string;
   color: CardColor;
   visual: CardVisual;
+  /** Gambar proyek (frontmatter `cover`); kalau ada, menggantikan visual. */
+  image?: string;
   rarity: number;
 };
 
@@ -112,8 +116,18 @@ function workCard(entry: WorkEntry, i: number, seen: Set<CardVisual>): Omit<Mode
     title: shortTitle(entry),
     color: f.card?.color ?? COLOR_CYCLE[i % COLOR_CYCLE.length],
     visual: f.card?.visual ?? workVisual(f.domain, seen),
+    image: coverImage(f.cover),
     rarity: f.featured ? 3 : 2,
   };
+}
+
+/**
+ * Sampul proyek dipakai hanya kalau berkasnya benar-benar ada di public/,
+ * jadi proyek yang belum punya gambar tetap memakai visual bawaannya.
+ */
+function coverImage(cover: string | undefined): string | undefined {
+  if (!cover?.startsWith("/")) return undefined;
+  return fs.existsSync(path.join(process.cwd(), "public", cover)) ? cover : undefined;
 }
 
 /** Seluruh koleksi: kartu profil, kartu proyek, lalu kartu emas. */

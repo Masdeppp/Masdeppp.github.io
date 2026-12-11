@@ -479,6 +479,8 @@ body.has-dock .float-logo, body:has(.proj) .float-logo { display: none; }
 .mcard__type { padding: 3px 8px; border: 1.3px solid currentColor; border-radius: var(--radius-pill); }
 .mcard__media { display: block; flex: none; height: 232px; margin-top: 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
 .mcard__media svg { width: 100%; height: 100%; }
+/* Gambar proyek asli (tangkapan layar dalam bingkai HP/peramban), latarnya transparan. */
+.mcard__media--img img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 .mcard__title {
   display: block;
   margin: auto 0 34px;

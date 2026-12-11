@@ -59,8 +59,14 @@ export function ModelCard({
           <span className="mcard__head">
             <span className="mcard__type">{card.type}</span>
           </span>
-          <span className="mcard__media">
-            <CardMedia visual={card.visual} ink={c.ink} />
+          <span className={card.image ? "mcard__media mcard__media--img" : "mcard__media"}>
+            {card.image ? (
+              // Gambar statis di public/; next/image tidak dipakai karena situsnya ekspor statis.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={card.image} alt="" loading="lazy" decoding="async" draggable={false} />
+            ) : (
+              <CardMedia visual={card.visual} ink={c.ink} />
+            )}
           </span>
           <span className="mcard__title" style={{ "--len": card.title.length } as CSSProperties}>
             {card.title}

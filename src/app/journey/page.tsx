@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getProfile, getTimeline } from "@/lib/content";
 import { formatPeriod } from "@/lib/work";
@@ -62,18 +61,11 @@ export default function Journey() {
                 </ul>
               )}
               {e.stack.length > 0 && <p className="jalan__stack">{e.stack.join(" · ")}</p>}
-              {(e.relatedWork || e.link?.startsWith("http")) && (
+              {e.link?.startsWith("http") && (
                 <div className="jalan__links">
-                  {e.relatedWork && (
-                    <Link href={`/work/${e.relatedWork}/`} className="btn-e">
-                      See the card →
-                    </Link>
-                  )}
-                  {e.link?.startsWith("http") && (
-                    <a href={e.link} target="_blank" rel="noreferrer" className="btn-e">
-                      Repository ↗
-                    </a>
-                  )}
+                  <a href={e.link} target="_blank" rel="noreferrer" className="btn-e">
+                    Repository ↗
+                  </a>
                 </div>
               )}
             </div>
