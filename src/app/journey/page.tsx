@@ -3,6 +3,7 @@ import { getProfile, getTimeline } from "@/lib/content";
 import { formatPeriod } from "@/lib/work";
 import { getCard, getNextCard } from "@/lib/edition";
 import { ProjectPage } from "@/components/edition/project-page";
+import { Chapters, type Chapter } from "@/components/edition/chapters";
 
 export const metadata: Metadata = {
   title: "Journey",
@@ -24,6 +25,45 @@ export default function Journey() {
   const { entries } = getTimeline();
   const card = getCard("profil")!;
 
+  // Tiap pengalaman jadi satu bab; tahun mulainya jadi hiasan di kanan.
+  const chapters: Chapter[] = entries.map((e) => ({
+    id: e.id,
+    label: e.title.replace(/\s*\(.*\)\s*$/, ""),
+    title: e.title,
+    mark: e.startDate.slice(0, 4),
+    meta: (
+      <>
+        <span>{formatPeriod(e.startDate, e.endDate)}</span>
+        <span>{TYPE_LABEL[e.type] ?? e.type}</span>
+        {e.endDate === null && <span className="jalan__live">ongoing</span>}
+      </>
+    ),
+    body: (
+      <>
+        <p className="jalan__org">
+          {e.organization}
+          {e.location && ` · ${e.location}`}
+        </p>
+        <p>{e.summary}</p>
+        {e.highlights.length > 0 && (
+          <ul>
+            {e.highlights.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        )}
+        {e.stack.length > 0 && <p className="jalan__stack">{e.stack.join(" · ")}</p>}
+        {e.link?.startsWith("http") && (
+          <div className="jalan__links">
+            <a href={e.link} target="_blank" rel="noreferrer" className="btn-e">
+              Repository ↗
+            </a>
+          </div>
+        )}
+      </>
+    ),
+  }));
+
   return (
     <ProjectPage
       card={card}
@@ -38,40 +78,7 @@ export default function Journey() {
     >
       <p className="proj__tagline">{p.bio.short}</p>
 
-      <ol className="jalan">
-        {entries.map((e) => (
-          <li key={e.id} className="jalan__item">
-            <div className="jalan__meta">
-              <span>{formatPeriod(e.startDate, e.endDate)}</span>
-              <span>{TYPE_LABEL[e.type] ?? e.type}</span>
-              {e.endDate === null && <span className="jalan__live">ongoing</span>}
-            </div>
-            <div>
-              <h2>{e.title}</h2>
-              <p className="jalan__org">
-                {e.organization}
-                {e.location && ` · ${e.location}`}
-              </p>
-              <p>{e.summary}</p>
-              {e.highlights.length > 0 && (
-                <ul>
-                  {e.highlights.map((h, i) => (
-                    <li key={i}>{h}</li>
-                  ))}
-                </ul>
-              )}
-              {e.stack.length > 0 && <p className="jalan__stack">{e.stack.join(" · ")}</p>}
-              {e.link?.startsWith("http") && (
-                <div className="jalan__links">
-                  <a href={e.link} target="_blank" rel="noreferrer" className="btn-e">
-                    Repository ↗
-                  </a>
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <Chapters chapters={chapters} />
     </ProjectPage>
   );
 }

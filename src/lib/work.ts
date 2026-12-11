@@ -124,6 +124,71 @@ export function getHeadings(body: string): WorkHeading[] {
   return headings;
 }
 
+export type WorkSection = { id: string; title: string; body: string };
+export type WorkStep = { title?: string; body: string };
+
+/**
+ * Isi MDX dipecah per bagian `## ...` untuk halaman kartu (satu bagian =
+ * satu panel). Teks sebelum judul pertama (misalnya judul lengkap skripsi
+ * atau kalimat konteks) ikut ke bagian "Context": digabung kalau bagian
+ * pertama memang Context, atau menjadi bagian Context sendiri.
+ */
+export function getSections(body: string): WorkSection[] {
+  const parts: Array<{ title: string; lines: string[] }> = [{ title: "", lines: [] }];
+  let inFence = false;
+  for (const line of body.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    const m = inFence ? null : /^##\s+(.+?)\s*#*\s*$/.exec(line);
+    if (m) parts.push({ title: m[1].replace(/[*_`]/g, "").trim(), lines: [] });
+    else parts[parts.length - 1].lines.push(line);
+  }
+  const [lead, ...rest] = parts;
+  const leadText = lead.lines.join("\n").trim();
+  if (leadText) {
+    if (rest[0] && /^context$/i.test(rest[0].title)) rest[0].lines.unshift(leadText, "");
+    else rest.unshift({ title: "Context", lines: [leadText] });
+  }
+  return rest.map((p) => ({ id: slugifyHeading(p.title), title: p.title, body: p.lines.join("\n").trim() }));
+}
+
+/**
+ * Daftar poin pertama di sebuah bagian dipisah jadi langkah-langkah
+ * (kartu bersudut di bagian Approach). Poin "**Judul**: penjelasan"
+ * menjadi judul + isi; poin tanpa huruf tebal di depan hanya punya isi.
+ * Teks sebelum dan sesudah daftar itu dikembalikan apa adanya.
+ */
+export function splitSteps(md: string): { before: string; steps: WorkStep[]; after: string } {
+  const lines = md.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^[-*]\s+/.test(l));
+  if (start < 0) return { before: md, steps: [], after: "" };
+  let end = start;
+  const items: string[][] = [];
+  while (end < lines.length) {
+    const l = lines[end];
+    if (/^[-*]\s+/.test(l)) items.push([l.replace(/^[-*]\s+/, "")]);
+    else if (/^\s{2,}\S/.test(l) && items.length) items[items.length - 1].push(l.trim());
+    else break;
+    end++;
+  }
+  // Hanya poin berjudul tebal di awal daftar yang jadi kartu; poin
+  // catatan sesudahnya (tanpa judul) tetap daftar biasa di bawah kartu.
+  const steps: WorkStep[] = [];
+  let k = 0;
+  for (; k < items.length; k++) {
+    const m = /^\*\*(.+?)\*\*([\s\S]*)$/.exec(items[k].join(" "));
+    if (!m) break;
+    const body = m[2].replace(/^[\s,;:—–-]+/, "").trim();
+    steps.push({ title: m[1].trim(), body: body.replace(/^[a-z]/, (c) => c.toUpperCase()) });
+  }
+  if (steps.length < 2) return { before: md, steps: [], after: "" };
+  const rest = items.slice(k).map((it) => `- ${it.join(" ")}`).join("\n");
+  return {
+    before: lines.slice(0, start).join("\n").trim(),
+    steps,
+    after: [rest, lines.slice(end).join("\n").trim()].filter(Boolean).join("\n\n"),
+  };
+}
+
 /** "2024-10" → "Oct 2024". Nilai TODO dibiarkan apa adanya. */
 export function formatMonth(value: string | null): string {
   if (!value) return "present";

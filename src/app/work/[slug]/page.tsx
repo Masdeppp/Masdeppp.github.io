@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { getAllWork, getWorkBySlug, getHeadings, slugifyHeading, formatPeriod, STATUS_LABEL } from "@/lib/work";
+import { getAllWork, getWorkBySlug, getSections, splitSteps, slugifyHeading, formatPeriod, STATUS_LABEL } from "@/lib/work";
 import { getCard, getNextCard } from "@/lib/edition";
 import { ProjectPage } from "@/components/edition/project-page";
+import { Chapters, type Chapter } from "@/components/edition/chapters";
 
 /** Semua case study dirender statis saat build — tidak ada kerja di runtime. */
 export function generateStaticParams() {
@@ -39,6 +40,10 @@ const mdxComponents = {
   ),
 };
 
+const mdxOptions = { mdxOptions: { remarkPlugins: [remarkGfm] } };
+const md = (source: string) =>
+  source ? <MDXRemote source={source} components={mdxComponents} options={mdxOptions} /> : undefined;
+
 export default async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const entry = getWorkBySlug(slug);
@@ -46,7 +51,23 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   if (!entry || !card) notFound();
 
   const { frontmatter: f, body } = entry;
-  const headings = getHeadings(body);
+  // Tiap "## Bagian" jadi satu bab. Daftar poin pertama di bagian Approach
+  // jadi kartu langkah; bagian lain memakai nomor babnya sebagai hiasan.
+  const chapters: Chapter[] = getSections(body).map((s, i) => {
+    const base = { id: s.id, label: s.title, title: s.title };
+    if (/^approach/i.test(s.title)) {
+      const { before, steps, after } = splitSteps(s.body);
+      if (steps.length) {
+        return {
+          ...base,
+          body: md(before),
+          steps: steps.map((st) => ({ title: st.title?.replace(/`/g, ""), body: md(st.body) })),
+          after: md(after),
+        };
+      }
+    }
+    return { ...base, mark: String(i + 1).padStart(2, "0"), body: md(s.body) };
+  });
   const next = getNextCard(slug);
   const period = /^TODO/i.test(f.period.start) ? STATUS_LABEL[f.status] : formatPeriod(f.period.start, f.period.end);
 
@@ -91,25 +112,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         </div>
       )}
 
-      <div className="proj__case">
-        {headings.length > 1 && (
-          <aside className="proj__toc" aria-label="Contents">
-            <ol>
-              {headings.map((h, i) => (
-                <li key={h.id}>
-                  <a href={`#${h.id}`}>
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </aside>
-        )}
-        <article className="mdx">
-          <MDXRemote source={body} components={mdxComponents} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
-        </article>
-      </div>
+      <Chapters chapters={chapters} />
     </ProjectPage>
   );
 }

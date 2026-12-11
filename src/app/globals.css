@@ -77,7 +77,7 @@ a:hover {
 
 /* Tombol dan chip sudah punya bentuknya sendiri — garis bawah di
    dalamnya cuma jadi kotor. */
-.btn-e, .topnav a, .mcard, .link-pill, .roll, .hero-e__nav a, .proj__back, .proj__toc a {
+.btn-e, .topnav a, .mcard, .link-pill, .roll, .hero-e__nav a, .proj__back, .bab__toc a {
   text-decoration: none;
 }
 
