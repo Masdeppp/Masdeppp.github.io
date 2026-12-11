@@ -171,7 +171,7 @@ export function splitSteps(md: string): { before: string; steps: WorkStep[]; aft
     end++;
   }
   // Hanya poin berjudul tebal di awal daftar yang jadi kartu; poin
-  // catatan sesudahnya (tanpa judul) tetap daftar biasa di bawah kartu.
+  // catatan sesudahnya (tanpa judul) jadi kalimat biasa di bawah kartu.
   const steps: WorkStep[] = [];
   let k = 0;
   for (; k < items.length; k++) {
@@ -181,7 +181,10 @@ export function splitSteps(md: string): { before: string; steps: WorkStep[]; aft
     steps.push({ title: m[1].trim(), body: body.replace(/^[a-z]/, (c) => c.toUpperCase()) });
   }
   if (steps.length < 2) return { before: md, steps: [], after: "" };
-  const rest = items.slice(k).map((it) => `- ${it.join(" ")}`).join("\n");
+  const rest = items
+    .slice(k)
+    .map((it) => it.join(" ").replace(/([^.!?])$/, "$1."))
+    .join("\n\n");
   return {
     before: lines.slice(0, start).join("\n").trim(),
     steps,
