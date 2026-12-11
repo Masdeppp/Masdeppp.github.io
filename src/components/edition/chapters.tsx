@@ -22,20 +22,22 @@ export type Chapter = {
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-type Seg = { start: number; lead: number; act: number; over: number; steps: HTMLElement[] };
+type Seg = { start: number; slide: number; lead: number; act: number; over: number; steps: HTMLElement[] };
 
 /**
  * Isi halaman kartu, bab demi bab (gerak ala nivora.framer.website).
  *
- * Desktop (.is-pin): panggung menempel selayar penuh. Tiap bab satu panel
- * di lintasan mendatar; menggulir melewati batas bab menggeser lintasan
- * ke panel berikutnya dengan satu gerak halus (bukan digosok scroll).
+ * Mode pin (.is-pin): panggung menempel selayar penuh. Tiap bab satu panel
+ * di lintasan mendatar; di layar lebar, menggulir melewati batas bab
+ * menggeser lintasan ke panel berikutnya dengan satu gerak halus. Di HP
+ * (.is-scrub) gesernya mengikuti jari: scroll pelan, geser pelan.
  * Isi panel yang baru datang masuk dari kiri. Di bab yang punya langkah
  * (Approach), kartu-kartu bersudut naik dari bawah satu per satu mengikuti
- * scroll, dan kartu terakhir berwarna tinta. Panel yang lebih tinggi dari
+ * scroll, dan kartu terakhir berwarna tinta; kartu yang sudah naik tetap
+ * di tempat saat scroll balik ke atas. Panel yang lebih tinggi dari
  * panggung ikut tergulir pelan di dalam babnya sendiri.
  *
- * HP, layar pendek, dan "kurangi gerak" (.is-stack): bab bertumpuk biasa;
+ * Layar pendek dan "kurangi gerak" (.is-stack): bab bertumpuk biasa;
  * tiap bab masuk dari kiri dan kartu langkah naik saat terlihat.
  *
  * Tanpa JS: bab bertumpuk tanpa animasi.
@@ -56,13 +58,21 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
     const links = [...root.querySelectorAll<HTMLAnchorElement>(".bab__toc a")];
 
     let mode: "pin" | "stack" | null = null;
+    let scrub = false;
     let segs: Seg[] = [];
     let active = -1;
     let near = false;
     let raf = 0;
     let rz = 0;
+    // cur/want: gulir isi panel (dua arah). rise/peak: naiknya kartu, hanya
+    // maju, supaya kartu dan teks di bawahnya tidak hilang saat pembaca
+    // scroll balik ke atas. pos: posisi lintasan (HP, pecahan bab).
     const cur = panels.map(() => 0);
     const want = panels.map(() => 0);
+    const rise = panels.map(() => 0);
+    const peak = panels.map(() => 0);
+    let pos = 0;
+    let posWant = 0;
     const io: IntersectionObserver[] = [];
 
     const tocList = root.querySelector<HTMLElement>(".bab__toc ol");
@@ -81,18 +91,22 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
     const setActive = (i: number, on: boolean) => {
       if (i !== active) {
         active = i;
-        track.style.transform = `translate3d(${-i * 100}%, 0, 0)`;
+        if (!scrub) track.style.transform = `translate3d(${-i * 100}%, 0, 0)`;
         mark(i);
       }
       near = on;
-      panels.forEach((p, k) => p.classList.toggle("is-on", on && k === i));
+      // HP: panel yang mulai masuk layar sudah menampilkan isinya.
+      panels.forEach((p, k) => p.classList.toggle("is-on", on && (scrub ? Math.abs(posWant - k) < 1 : k === i)));
+    };
+    const placeTrack = () => {
+      track.style.transform = `translate3d(${(-pos * 100).toFixed(3)}%, 0, 0)`;
     };
 
     const apply = (k: number) => {
       const g = segs[k];
       if (!g) return;
-      const p = cur[k];
-      inners[k].style.transform = g.over ? `translate3d(0, ${(-p * g.over).toFixed(1)}px, 0)` : "";
+      inners[k].style.transform = g.over ? `translate3d(0, ${(-cur[k] * g.over).toFixed(1)}px, 0)` : "";
+      const p = rise[k];
       const n = g.steps.length;
       const spread = 1.6;
       const drop = view.clientHeight;
@@ -103,15 +117,19 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       });
     };
 
+    const ease = (v: number, to: number) => (Math.abs(to - v) > 0.0008 ? v + (to - v) * 0.16 : to);
     const tick = () => {
       let moving = false;
       for (let k = 0; k < cur.length; k++) {
-        const d = want[k] - cur[k];
-        if (Math.abs(d) > 0.0008) {
-          cur[k] += d * 0.16;
-          moving = true;
-        } else cur[k] = want[k];
+        cur[k] = ease(cur[k], want[k]);
+        rise[k] = ease(rise[k], peak[k]);
+        if (cur[k] !== want[k] || rise[k] !== peak[k]) moving = true;
         apply(k);
+      }
+      if (scrub) {
+        pos = ease(pos, posWant);
+        if (pos !== posWant) moving = true;
+        placeTrack();
       }
       raf = moving ? requestAnimationFrame(tick) : 0;
     };
@@ -121,20 +139,28 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       const top = root.getBoundingClientRect().top;
       const s = -top;
       let i = 0;
+      posWant = 0;
       segs.forEach((g, k) => {
         if (s >= g.start) i = k;
+        if (k > 0 && g.slide && s > g.start) posWant = k - 1 + clamp((s - g.start) / g.slide, 0, 1);
       });
+      if (scrub) i = Math.round(posWant);
       setActive(i, top < window.innerHeight * 0.7);
       segs.forEach((g, k) => {
-        want[k] = g.act ? clamp((s - g.start - g.lead) / g.act, 0, 1) : s > g.start ? 1 : 0;
+        const from = g.start + g.slide + g.lead;
+        want[k] = g.act ? clamp((s - from) / g.act, 0, 1) : s > from ? 1 : 0;
+        peak[k] = Math.max(peak[k], want[k]);
       });
       if (instant) {
         cancelAnimationFrame(raf);
         raf = 0;
         want.forEach((w, k) => {
           cur[k] = w;
+          rise[k] = peak[k];
           apply(k);
         });
+        pos = posWant;
+        if (scrub) placeTrack();
       } else if (!raf) raf = requestAnimationFrame(tick);
     };
 
@@ -144,6 +170,14 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       // bilah alamat HP muncul/hilang.
       const vh = stage.offsetHeight;
       const viewH = view.clientHeight;
+      // HP: geser antarbab digosok scroll (bukan satu gerak 1 detik), dengan
+      // jarak scroll yang lebih panjang.
+      const sc = window.innerWidth <= 760;
+      if (sc !== scrub) {
+        scrub = sc;
+        active = -1;
+        root.classList.toggle("is-scrub", sc);
+      }
       let acc = 0;
       // Panel teks yang tidak muat selayar (atau berisi tabel) memakai huruf
       // biasa selebar kolom baca, tanpa angka besar di kanan.
@@ -164,13 +198,14 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
         const over = Math.max(0, Math.ceil(need(k) - viewH));
         // Panel yang tetap kepanjangan: diam dulu setelah tiba, lalu
         // tergulir lebih pelan dari scroll halaman.
+        const slide = scrub && k > 0 ? vh * 0.6 : 0;
         const lead = k === 0 ? 0 : over && !steps.length ? vh * 0.3 : vh * 0.12;
-        const act = Math.max(over * 1.5, steps.length * vh * 0.26);
+        const act = Math.max(over * 1.5, steps.length * vh * (scrub ? 0.36 : 0.26));
         // Bab terakhir diam lebih lama: geser masuknya (1 detik) selesai
         // dulu sebelum panggung ikut tergulir pergi.
         const dwell = k === panels.length - 1 ? vh * 0.75 : steps.length ? vh * 0.5 : vh * 0.45;
-        const g = { start: acc, lead, act, over, steps };
-        acc += lead + act + dwell;
+        const g = { start: acc, slide, lead, act, over, steps };
+        acc += slide + lead + act + dwell;
         return g;
       });
       root.style.height = `${Math.ceil(stage.offsetHeight + acc)}px`;
@@ -231,6 +266,13 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       raf = 0;
       active = -1;
       near = false;
+      scrub = false;
+      root.classList.remove("is-scrub");
+      cur.fill(0);
+      want.fill(0);
+      rise.fill(0);
+      peak.fill(0);
+      pos = posWant = 0;
       root.style.height = "";
       track.style.transform = "";
       inners.forEach((el) => (el.style.transform = ""));
@@ -251,7 +293,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       const top = root.getBoundingClientRect().top + window.scrollY;
       if (mode === "pin" && segs[k]) {
         const g = segs[k];
-        return top + g.start + (g.steps.length ? g.lead + g.act : k === 0 ? 0 : g.lead + 1);
+        return top + g.start + g.slide + (g.steps.length ? g.lead + g.act : k === 0 ? 0 : g.lead + 1);
       }
       return panels[k].getBoundingClientRect().top + window.scrollY - 110;
     };
