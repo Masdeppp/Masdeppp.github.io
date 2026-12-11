@@ -7,6 +7,10 @@ bagus bahkan dengan desain sederhana.
 
 Estimasi waktu total: **3-5 jam**, dan sebaiknya tidak dikerjakan sekaligus.
 
+> **Bahasa:** sejak Desember 2026 seluruh situs berbahasa Inggris. Tulis
+> teks yang tampil di situs (JSON dan MDX) dalam bahasa Inggris; catatan
+> `_catatan` dan panduan ini boleh tetap berbahasa Indonesia.
+
 ---
 
 ## Urutan Pengerjaan yang Disarankan
@@ -95,7 +99,11 @@ sukses yang biasa saja — karena hanya sedikit orang yang berani menampilkannya
 
 Yang dibutuhkan per proyek:
 
-- **Cover** — 1600×900px. Screenshot bagian paling menarik, bukan halaman login.
+- **Cover** — screenshot bagian paling menarik, bukan halaman login. Kirim
+  mentahnya saja; di situs ia tampil di muka kartu sebagai
+  `public/images/work/<slug>/cover.webp` (787×742, latar transparan, dalam
+  bingkai HP atau peramban). Selama berkas itu belum ada, kartu memakai
+  visual bawaannya.
 - **Galeri** — 2-4 gambar. Boleh screenshot UI, diagram arsitektur, grafik hasil.
 - Format PNG atau JPG. Jangan dikompres dulu — aku yang urus optimasinya.
 

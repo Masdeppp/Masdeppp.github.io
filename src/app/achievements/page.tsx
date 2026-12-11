@@ -4,12 +4,12 @@ import { getAchievements } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Achievements",
-  description: "Sertifikasi dan pencapaian, lengkap dengan tautan verifikasi resmi.",
+  description: "Certifications and achievements, each with an official verification link.",
 };
 
-/** "2025-01-10" → "10 Jan 2025"; "2024-10" → "Okt 2024" */
+/** "2025-01-10" → "10 Jan 2025"; "2024-10" → "Oct 2024" */
 function formatDate(value: string): string {
-  const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const BULAN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const full = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (full) return `${Number(full[3])} ${BULAN[Number(full[2]) - 1]} ${full[1]}`;
   const month = /^(\d{4})-(\d{2})$/.exec(value);
@@ -21,14 +21,13 @@ export default function Achievements() {
   const { items } = getAchievements();
 
   return (
-    <main id="main" className="section container">
-      <p className="sticker">Achievements</p>
-      <h1 style={{ marginTop: "var(--s-5)", fontSize: "var(--t-2xl)" }}>
-        Sertifikasi & Pencapaian
+    <main id="main" className="halaman">
+      <h1 className="halaman__title">
+        Certifications <em>&amp; achievements</em>
       </h1>
-      <p className="prose" style={{ marginTop: "var(--s-5)" }}>
-        Setiap entri punya tautan verifikasi resmi dari penerbitnya — bukan
-        salinan PDF. Silakan diperiksa.
+      <p className="halaman__lede">
+        Every entry links to an official verification page from its issuer,
+        not a PDF copy. Feel free to check.
       </p>
 
       <div style={{ marginTop: "var(--s-8)", display: "grid", gap: "var(--s-6)" }}>
@@ -82,7 +81,7 @@ export default function Achievements() {
               >
                 {item.verifyUrl.startsWith("http") && (
                   <a href={item.verifyUrl} target="_blank" rel="noreferrer" className="link-pill">
-                    Verifikasi ↗
+                    Verify ↗
                   </a>
                 )}
                 {item.relatedWork && (
@@ -109,7 +108,7 @@ export default function Achievements() {
               {item.children && item.children.length > 0 && (
                 <details className="cert__more">
                   <summary>
-                    {item.childrenLabel ?? `${jumlahKursus} sertifikat pendukung`}
+                    {item.childrenLabel ?? `${jumlahKursus} supporting certificates`}
                   </summary>
 
                   {item.children.map((group) => (
@@ -125,7 +124,7 @@ export default function Achievements() {
                               rel="noreferrer"
                               style={{ fontSize: "var(--t-sm)" }}
                             >
-                              verifikasi
+                              verify
                             </a>
                           </>
                         )}

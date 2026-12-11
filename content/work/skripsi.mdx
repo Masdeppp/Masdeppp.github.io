@@ -1,15 +1,15 @@
 ---
 slug: skripsi
-title: IndoBERT + Graph Neural Network untuk Deteksi Ujaran Kebencian
-tagline: Menggabungkan pemahaman konteks kalimat dengan struktur hubungan antar-cuitan untuk klasifikasi 12 label sekaligus.
+title: IndoBERT + Graph Neural Network for Hate Speech Detection
+tagline: Combining sentence-level context with the structure of links between tweets to classify 12 labels at once.
 featured: true
 order: 1
 status: wip
 period:
   start: TODO
   end: null
-role: Peneliti
-team: Solo (dengan dosen pembimbing)
+role: Researcher
+team: Solo (with a thesis supervisor)
 domain:
   - research
   - ml
@@ -21,73 +21,76 @@ stack:
   - PyTorch
   - pandas
 metrics:
-  - label: Ukuran dataset
-    value: "13.169"
-    note: cuitan berbahasa Indonesia
-  - label: Label
+  - label: Dataset size
+    value: "13,169"
+    note: Indonesian-language tweets
+  - label: Labels
     value: "12"
-    note: multi-label bertingkat
+    note: hierarchical multi-label
 links:
-  repo: TODO — unggah ke github.com/Masdeppp
+  repo: TODO — upload to github.com/Masdeppp
   paper: ""
-cover: /images/work/skripsi/cover.png
+cover: /images/work/skripsi/cover.webp
+card:
+  title: IndoBERT + GNN
 ---
 
-> **Judul lengkap:** *Integrasi IndoBERT dan Graph Neural Network untuk
-> Representasi Teks Sadar-Struktur pada Deteksi Ujaran Kebencian Multi-Label
-> Berbahasa Indonesia di Media Sosial.*
+> **Full title:** *Integrating IndoBERT and Graph Neural Networks for
+> Structure-Aware Text Representation in Multi-Label Indonesian Hate Speech
+> Detection on Social Media.*
 
-## Konteks
+## Context
 
-Skripsi S1 Informatika Universitas Sebelas Maret, masih berjalan.
+Undergraduate thesis in Informatics at Universitas Sebelas Maret, still in progress.
 
-Penelitian sekarang sudah mencapai tahap pra-proposal, ada beberapa miskonsepsi antara yang saya pahami dan dosen 
-mengenai bentuk graph dan implementasinya. Sehingga perlu revisi kedepannya untuk menyeleraskan dan
-menyelesaikan penelitian ini.
+The research is now at the pre-proposal stage. My understanding and my
+supervisor's still differ on how the graph should be shaped and implemented,
+so the next revisions will align the two and carry the research to completion.
 
-## Masalah
+## Problem
 
-Deteksi ujaran kebencian Bahasa Indonesia tertinggal jauh dari Bahasa Inggris
-karena sumber daya NLP-nya terbatas. Bahasa gaul, singkatan, campur kode, dan
-sindiran membuat pendekatan berbasis kata kunci sering meleset.
+Hate speech detection in Indonesian lags far behind English because NLP
+resources for the language are limited. Slang, abbreviations, code-mixing, and
+sarcasm make keyword-based approaches miss often.
 
-Masalah kedua yang lebih halus: model teks biasa membaca setiap tweet **secara
-terisolasi**. Padahal ujaran kebencian di media sosial jarang berdiri sendiri, ada interaksi
-antar komentar dan user yang membuat konteks itu adalah sebuah ujaran kebencian. 
-Konteks tersebut hilang kalau tiap komen diperlakukan sebagai teks lepas.
+The second problem is subtler: ordinary text models read every tweet **in
+isolation**. Hate speech on social media rarely stands alone; it is the
+interaction between comments and users that makes something hate speech.
+That context is lost when each comment is treated as a separate piece of text.
 
-## Pendekatan & Keputusan Teknis
+## Approach & Technical Decisions
 
-Dua sumber informasi digabung: **makna kalimat** dan **struktur hubungan antar-tweet**.
+Two sources of information are combined: **sentence meaning** and **the structure of links between tweets**.
 
-- **IndoBERT** menghasilkan representasi kontekstual tiap cuitan — inilah yang
-  menangani slang, campur kode, dan makna yang bergantung  konteks
-- **Graph Neural Network** memperlakukan cuitan sebagai node dan merambatkan
-  informasi antar-node yang berhubungan, sehingga klasifikasi satu cuitan ikut
-  memanfaatkan konteks tetangganya
-- **Klasifikasi multi-label bertingkat** — 12 label: deteksi dasar (`HS`,
-  `Abusive`), sasaran (individu, kelompok, agama, ras, fisik, gender, lainnya),
-  dan intensitas (lemah, sedang, kuat)
+- **IndoBERT** produces a contextual representation of each tweet. This is what
+  handles slang, code-mixing, and context-dependent meaning
+- **A Graph Neural Network** treats tweets as nodes and propagates information
+  between connected nodes, so classifying one tweet also draws on the context
+  of its neighbors
+- **Hierarchical multi-label classification** with 12 labels: base detection
+  (`HS`, `Abusive`), target (individual, group, religion, race, physical,
+  gender, other), and intensity (weak, moderate, strong)
 
-> **Kenapa IndoBERT saja tidak cukup.**
-> IndoBERT memahami isi satu kalimat, tapi tidak tahu apa-apa tentang hubungan
-> antar-kalimat. GNN menambahkan lapisan yang membuat model "sadar-struktur".
+> **Why IndoBERT alone is not enough.**
+> IndoBERT understands what a single sentence says, but knows nothing about
+> how sentences relate. The GNN adds the layer that makes the model
+> "structure-aware".
 
-> **Label-labelnya tidak independen.**
-> Sebuah cuitan tidak mungkin `HS_Strong` tanpa `HS`. Struktur bertingkat ini
-> adalah bagian dari masalahnya, bukan sekadar 12 klasifikasi biner terpisah.
+> **The labels are not independent.**
+> A tweet cannot be `HS_Strong` without being `HS`. This hierarchy is part of
+> the problem, not just 12 separate binary classifications.
 
-TODO — jelaskan **cara grafnya dibangun**, satu-dua kalimat. Node-nya cuitan,
-tapi edge-nya berdasarkan apa? Kemiripan embedding, kesamaan kata, atau relasi
-balasan? Ini keputusan paling menentukan di seluruh skripsi, dan paling menarik
-untuk dibaca.
+TODO — explain **how the graph is built** in one or two sentences. The nodes
+are tweets, but what are the edges based on? Embedding similarity, shared
+words, or reply relations? This is the most decisive choice in the whole thesis,
+and the most interesting one to read about.
 
-TODO — bagaimana ketimpangan label ditangani, dan metrik apa yang dipakai?
-Accuracy hampir selalu menyesatkan pada multi-label yang timpang.
+TODO — how is label imbalance handled, and which metrics are used? Accuracy is
+almost always misleading on imbalanced multi-label data.
 
-## Hasil
+## Results
 
-TODO — masih berjalan. Isi angka apa pun yang sudah ada, walau sementara.
-Kalau sudah ada perbandingan IndoBERT saja vs IndoBERT + GNN, itu angka paling
-penting di seluruh halaman ini — karena itulah yang membuktikan kontribusi
-skripsimu.
+TODO — still in progress. Fill in any numbers you already have, even
+provisional ones. If you already have IndoBERT alone vs IndoBERT + GNN, that is
+the most important number on this whole page, because it is what proves your
+thesis's contribution.

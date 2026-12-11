@@ -1,7 +1,7 @@
 ---
 slug: thesis-similarity
-title: SiMiJu - Sistem Deteksi Kemiripan Judul Skripsi
-tagline: Sistem NLP yang mencegah duplikasi judul penelitian sebelum proposal disetujui.
+title: SiMiJu - Thesis Title Similarity Detection System
+tagline: An NLP system that prevents duplicate research titles before a proposal is approved.
 featured: true
 order: 3
 status: shipped
@@ -18,44 +18,44 @@ stack:
   - scikit-learn
   - TF-IDF
 metrics:
-  - label: Judul di repositori
+  - label: Titles in the repository
     value: 300+
-  - label: Waktu pengecekan
-    value: <5 detik
+  - label: Check time
+    value: <5 sec
 links:
   repo: https://github.com/ZaneWibs/SiMiJu
   demo: ""
-cover: /images/work/thesis-similarity/cover.png
+cover: /images/work/thesis-similarity/cover.webp
 ---
 
-## Konteks
+## Context
 
-Dikerjakan selama magang sebagai Machine Learning Engineer di Sekolah Tinggi
-Agama Buddha Negeri Raden Wijaya, April–Juni 2026.
-Permintaan dari pihak kampus STABN sebagai salah syarat penyelesaian magang
+Built during my internship as a Machine Learning Engineer at Sekolah Tinggi
+Agama Buddha Negeri Raden Wijaya, April–June 2026.
+Requested by STABN as one of the requirements for completing the internship.
 
-## Masalah
+## Problem
 
-Mahasiswa mengajukan judul skripsi tanpa cara praktis mengetahui apakah topik
-serupa sudah pernah diteliti di kampus yang sama. Pengecekan dilakukan manual
-oleh dosen — lambat, tidak konsisten, dan bergantung pada ingatan seseorang
-terhadap repositori.
+Students submit thesis titles with no practical way to find out whether a
+similar topic has already been researched at the same campus. Lecturers check
+by hand, which is slow, inconsistent, and depends on someone's memory of the
+repository.
 
-## Pendekatan & Keputusan Teknis
+## Approach & Technical Decisions
 
-Pipeline sengaja dibuat lurus dan sederhana:
+The pipeline is deliberately straightforward:
 
-- **TF-IDF** — pembobotan 10% (per kata) + 5% (per huruf).
-- **BM25** — pembobotan 20% dengan parameter k1 = 1.5 dan b = 0.5.
-- **Jaccard Similarity** — pembobotan 70%; frasa ≥ 3 kata lebih tinggi, kata kunci umum diberi skor rendah.
-- Kombinasi ketiganya meningkatkan akurasi terhadap variasi panjang & struktur frasa judul.
+- **TF-IDF**: 10% weight (word level) + 5% (character level).
+- **BM25**: 20% weight with parameters k1 = 1.5 and b = 0.5.
+- **Jaccard similarity**: 70% weight; phrases of 3 or more words score higher, common keywords score low.
+- Combining all three makes the score more robust to differences in title length and phrasing.
 
-- Bila skor Jaccard tak dapat dimaksimalkan (kata kunci terlalu sedikit), sisa bobotnya didistribusikan proporsional ke TF-IDF & BM25.
-- **Sangat Mirip:** ada judul dengan skor ≥ 68%.
-- **Topik Umum:** rata-rata kejenuhan kata kunci ≥ 35% & > 20 judul mirip.
-- **Aman:** tidak memenuhi kedua kriteria di atas.
+- When the Jaccard score cannot be used fully (too few keywords), its remaining weight is redistributed proportionally to TF-IDF and BM25.
+- **Very similar:** a title scores ≥ 68%.
+- **Common topic:** average keyword saturation ≥ 35% and more than 20 similar titles.
+- **Safe:** meets neither criterion above.
 
-## Hasil
+## Results
 
-Website dapat mendeteksi kemiripan judul skripsi dengan cukup akurat. Dan sekarang Website
-digunakan oleh pihak kampus untuk mencegah duplikasi judul skripsi.
+The website detects similar thesis titles fairly accurately, and the campus now
+uses it to prevent duplicate thesis titles.

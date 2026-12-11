@@ -1,0 +1,81 @@
+---
+slug: moneytoring
+title: Moneytoring
+tagline: An Android finance app that shows how much is safe to spend until payday, after bills are set aside.
+featured: true
+order: 6
+status: wip
+period:
+  start: 2026-11
+  end: null
+role: Solo developer (product, design, Flutter)
+team: Solo
+domain:
+  - mobile
+stack:
+  - Flutter
+  - Dart
+  - Riverpod
+  - Drift (SQLite)
+  - go_router
+  - Figma
+metrics:
+  - label: MVP screens
+    value: "11"
+    note: designed in Figma and wired into a clickable prototype
+  - label: Automated tests
+    value: "200+"
+    note: the calculation engine has 100% coverage
+  - label: Phase 1 slices done
+    value: "7 / 12"
+    note: engine, data, onboarding, transactions, obligations, settings
+links:
+  repo: https://github.com/Masdeppp/moneytoring
+  demo: "https://www.figma.com/design/kvkQ06T5yRbUwYJQo7QOgA/Moneytoring-%E2%80%94-App-Design--MVP-?node-id=4-3"
+cover: /images/work/moneytoring/cover.webp
+card:
+  color: mint
+  visual: gauge
+---
+
+## Context
+
+A personal finance app for Android that I am building alone, from the product
+requirements and the Figma design system to the Flutter code. It is still in
+progress: Phase 1 (the MVP) is being built slice by slice.
+
+## Problem
+
+A balance of Rp 3 million feels safe, even when Rp 2.2 million of it already
+belongs to rent and an instalment due on the 25th. Most finance apps look
+backwards and count calendar months, while many people in Indonesia live from
+payday to payday, so they find out they overspent only after it is too late.
+
+## Approach & Technical Decisions
+
+The home screen does not lead with the balance. It leads with one number:
+**Safe-to-Spend until the next payday**.
+
+> **Safe-to-Spend = balance − unpaid bills before payday − savings target − a 5% buffer.**
+> Divided by the days left, it becomes a daily allowance.
+
+- **Payday cycles instead of calendar months**: a cycle starts on payday. When
+  payday falls on a weekend or a national holiday, it moves to the working day
+  before, as Indonesian payrolls do.
+- **Offline and private**: no account and no server. Data stays on the phone in
+  a SQLite database (Drift) encrypted with SQLite3MultipleCiphers.
+- **A pure Dart engine**: the Safe-to-Spend calculation has no Flutter
+  dependency, so it is tested on its own at 100% coverage. Money is stored as
+  whole numbers to avoid rounding errors.
+- **Intelligence in tiers**: rule-based alerts first, then statistics and
+  on-device models later, only once there is enough data to make them useful.
+- **Design before code**: a Light/Dark token system (88 text/background pairs
+  checked against WCAG AA) and 11 MVP screens in Figma, mapped one to one to
+  Flutter theme tokens.
+
+## Results
+
+Seven of the twelve Phase 1 slices are done: the engine, the data layer,
+onboarding, adding transactions, the transaction list, obligations, and
+settings with named savings goals. Four of them still need a full check on a
+real phone. Risk alerts are next.

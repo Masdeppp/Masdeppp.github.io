@@ -1,26 +1,32 @@
 {
   "name": "Deva Athaya Aryaputra",
   "headline": "Machine Learning Engineer & Web Developer",
-  "tagline": "Saya seorang Backend Engineer dengan spesialisasi Machine Learning.",
+  "tagline": "I am a Backend Engineer specializing in Machine Learning.",
   "location": {
     "city": "Surakarta",
-    "region": "Jawa Tengah",
+    "region": "Central Java",
     "country": "Indonesia",
     "timezone": "Asia/Jakarta"
   },
   "availability": {
     "status": "open",
-    "note": "Sedang menyelesaikan skripsi. Terbuka untuk peran magang, kontrak, atau full-time mulai TODO — sebutkan bulan."
+    "note": "Currently finishing my undergraduate thesis. Open to internship, contract, or full-time roles from TODO — name the month."
   },
-  "seeking": "TODO — jenis peran yang kamu incar. Contoh: 'Peran ML engineering di tim produk, atau full-stack yang menaruh model di jalur kritis.'",
-  "avatar": "",
+  "seeking": "TODO — the kind of role you are aiming for. Example: 'An ML engineering role on a product team, or full-stack work that puts models on the critical path.'",
+  "avatar": "/images/portrait-ml.webp",
+  "portraits": [
+    "/images/portrait-ml.webp",
+    "/images/portrait-nlp.webp",
+    "/images/portrait-web.webp",
+    "/images/portrait-data.webp"
+  ],
   "bio": {
-    "short": "Machine Learning Engineer dan web developer dari Surakarta. Alumni Bangkit Academy jalur Machine Learning, dengan pengalaman membangun sistem NLP dan aplikasi web berbasis Laravel.",
-    "long": "TODO — GANTI TOTAL. Lihat catatan di REVIEW.md. Bio di CV-mu saat ini ditulis dengan bahasa yang ragu-ragu ('indicating', 'suggesting exposure', 'likely includes') dan justru melemahkan posisimu."
+    "short": "Machine Learning Engineer and web developer from Surakarta. Bangkit Academy alumnus from the Machine Learning path, with experience building NLP systems and Laravel-based web applications.",
+    "long": "TODO — REWRITE COMPLETELY. See the notes in REVIEW.md. The bio in your current CV uses hesitant wording ('indicating', 'suggesting exposure', 'likely includes') that weakens your position."
   },
   "languages": [
     {
-      "name": "Bahasa Indonesia",
+      "name": "Indonesian",
       "level": "native"
     },
     {
@@ -39,7 +45,7 @@
   },
   "education": {
     "institution": "Universitas Sebelas Maret",
-    "degree": "Sarjana (S1) Informatika",
+    "degree": "Bachelor of Informatics",
     "focus": "Artificial Intelligence & Machine Learning",
     "startYear": 2022,
     "endYear": 2026,

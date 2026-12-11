@@ -1,63 +1,77 @@
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import { getProfile } from "@/lib/content";
-import { ThemeToggle } from "./theme-toggle";
+import { getCollection } from "@/lib/edition";
+import { ModelCard } from "@/components/edition/model-card";
+import { CardGrid } from "@/components/edition/card-grid";
 
-/** Navigasi utama. Sticky, tenang, tanpa efek berlebihan. */
-export function SiteNav() {
-  const p = getProfile();
+/** Teks konten yang masih placeholder ("TODO ...") tidak ditampilkan. */
+const filled = (s: string | undefined) => !!s && !/TODO/i.test(s);
 
-  return (
-    <header className="site-nav">
-      <nav className="container site-nav__inner" aria-label="Navigasi utama">
-        <Link href="/" className="site-nav__name">
-          {p.name}
-        </Link>
+/** Paling banyak sekian kartu di kipas; lebih dari itu kipasnya terlalu rapat. */
+const MAX_FAN = 7;
 
-        <div className="site-nav__right">
-          <ul className="site-nav__links">
-            <li><Link href="/work">Work</Link></li>
-            <li><Link href="/journey">Journey</Link></li>
-            <li><Link href="/achievements">Achievements</Link></li>
-          </ul>
-          <ThemeToggle />
-        </div>
-      </nav>
-    </header>
-  );
-}
+/** Kemiringan kartu ke-i dari n kartu: tersebar rata dari -21° sampai 21°. */
+const fanAngle = (i: number, n: number) => (n < 2 ? 0 : Math.round((-21 + (42 * i) / (n - 1)) * 10) / 10);
 
+/**
+ * Penutup semua halaman: ajakan menghubungi dalam huruf raksasa, dengan
+ * kipas kartu koleksi di sebelahnya (klik kartu = terbang ke halamannya).
+ * Tautan yang masih placeholder tidak ditampilkan — lebih baik tidak
+ * ada daripada mengarah ke tempat yang salah.
+ */
 export function SiteFooter() {
   const p = getProfile();
+  const cards = getCollection();
+  const hand = cards.filter((c) => c.kind !== "gold").slice(0, MAX_FAN);
   const links: Array<[string, string]> = [
-    ["Email", `mailto:${p.links.email}`],
-    ["LinkedIn", p.links.linkedin],
     ["GitHub", p.links.github],
+    ["LinkedIn", p.links.linkedin],
   ];
 
   return (
-    <footer className="site-footer">
-      <div className="container">
-        <p className="prose" style={{ color: "var(--text-secondary)" }}>
-          {p.seeking}
-        </p>
-
-        <ul className="site-nav__links" style={{ marginTop: "var(--s-5)" }}>
-          {links
-            // Link yang masih placeholder tidak ditampilkan — lebih baik
-            // tidak ada daripada mengarah ke tempat yang salah.
-            .filter(([, href]) => href.startsWith("http") || href.startsWith("mailto:"))
-            .map(([label, href]) => (
-              <li key={label}>
-                <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-                  {label}
+    <footer className="ajak" id="contact">
+      <div className="ajak__main">
+        <div className="ajak__copy">
+          <p className="ajak__big" aria-hidden="true">
+            Let’s
+            <br />
+            talk
+          </p>
+          <h2 className="sr-only">Contact</h2>
+          {filled(p.seeking) && <p className="ajak__note">{p.seeking}</p>}
+          <div className="ajak__cta">
+            <a className="btn-e btn-e--solid" href={`mailto:${p.links.email}`}>
+              Send an email ↗
+            </a>
+            {links
+              .filter(([, href]) => href.startsWith("http"))
+              .map(([label, href]) => (
+                <a key={label} className="btn-e" href={href} target="_blank" rel="noreferrer">
+                  {label} ↗
                 </a>
-              </li>
-            ))}
-        </ul>
-
-        <p className="label" style={{ marginTop: "var(--s-6)" }}>
+              ))}
+          </div>
+        </div>
+        <CardGrid className="kipas">
+          {hand.map((c, i) => (
+            <div
+              key={c.id}
+              className="kipas__slot"
+              data-rot={fanAngle(i, hand.length)}
+              style={{ "--r": `${fanAngle(i, hand.length)}deg` } as CSSProperties}
+            >
+              <ModelCard card={c} total={cards.length - 1} open />
+            </div>
+          ))}
+        </CardGrid>
+      </div>
+      <div className="ajak__base">
+        <span>
+          ©{new Date().getFullYear()} {p.name}
+        </span>
+        <span>
           {p.location.city}, {p.location.country}
-        </p>
+        </span>
       </div>
     </footer>
   );

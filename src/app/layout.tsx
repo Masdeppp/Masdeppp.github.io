@@ -1,38 +1,15 @@
 import type { Metadata } from "next";
-import { Outfit, JetBrains_Mono } from "next/font/google";
 import { getProfile } from "@/lib/content";
-import { SiteNav, SiteFooter } from "@/components/site-chrome";
+import { vina, inter, mono } from "./fonts";
+import { SiteFooter } from "@/components/site-chrome";
+import { TopNav } from "@/components/edition/top-nav";
 import "./globals.css";
 
-/* Font dimuat lewat next/font: di-self-host saat build, jadi tidak ada
-   permintaan ke server Google saat halaman dibuka. Lebih cepat, dan
-   tidak ada layout shift.
-
-   SATU keluarga untuk seluruh situs: Outfit. Judul di berat 800, label
-   dan tombol di 700, badan teks di 400. Sebelumnya badan teks memakai
-   DM Sans dan label memakai font mono — tiga suara berbeda yang membuat
-   halaman isi terasa seperti dokumen teknis, bukan bagian dari sistem
-   stiker yang sama dengan landing page. Karena Outfit font variabel,
-   semua berat itu datang dari satu unduhan.
-
-   JetBrains Mono tetap dimuat, tapi HANYA untuk potongan kode. */
-const display = Outfit({
-  subsets: ["latin"],
-  variable: "--font-display-loaded",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono-loaded",
-  display: "swap",
-});
-
-/* Dijalankan sebelum halaman digambar supaya pilihan tema dari kunjungan
-   sebelumnya langsung terpasang — tanpa ini halaman selalu muncul terang
-   dulu lalu berkedip ke gelap, atau malah lupa pilihannya sama sekali.
-   Dibungkus try karena localStorage bisa dilarang (mode private). */
-const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+/* Kelas .js dipasang sebelum halaman digambar. Efek yang menyembunyikan
+   sesuatu di awal (kartu dari punggungnya, kata yang redup) hanya
+   berlaku kalau kelas ini ada, jadi tanpa JavaScript semua isi tetap
+   terbaca. */
+const JS_SCRIPT = `document.documentElement.classList.add("js")`;
 
 export function generateMetadata(): Metadata {
   const p = getProfile();
@@ -43,22 +20,17 @@ export function generateMetadata(): Metadata {
       title: `${p.name} — ${p.headline}`,
       description: p.bio.short,
       type: "profile",
-      locale: "id_ID",
+      locale: "en_US",
     },
     robots: { index: true, follow: true },
   };
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   const p = getProfile();
 
   /* JSON-LD schema Person — membantu Google memahami bahwa halaman ini
-     tentang seseorang, bukan sekadar dokumen. Berpengaruh nyata saat
-     seseorang mencari namamu. */
+     tentang seseorang, bukan sekadar dokumen. */
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -71,28 +43,28 @@ export default function RootLayout({
       addressCountry: p.location.country,
     },
     alumniOf: { "@type": "EducationalOrganization", name: p.education.institution },
-    sameAs: [p.links.linkedin, p.links.github].filter(
-      (u) => u && u.startsWith("http")
-    ),
+    sameAs: [p.links.linkedin, p.links.github].filter((u) => u && u.startsWith("http")),
   };
 
   return (
     <html
-      lang="id"
-      className={`${display.variable} ${mono.variable}`}
+      lang="en"
+      className={`${vina.variable} ${inter.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: JS_SCRIPT }} />
       </head>
       <body>
         <a href="#main" className="sr-only">
-          Lompat ke konten utama
+          Skip to main content
         </a>
-        <div className="scroll-progress" aria-hidden="true" />
-        <SiteNav />
+        <TopNav first={p.name.split(" ")[0]} email={p.links.email} />
         {children}
         <SiteFooter />
+        {/* Lapisan animasi kartu. Hidup di layout supaya tidak hilang
+            saat pindah halaman — lihat components/edition/flight.ts. */}
+        <div id="flight-layer" aria-hidden="true" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

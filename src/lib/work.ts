@@ -124,12 +124,12 @@ export function getHeadings(body: string): WorkHeading[] {
   return headings;
 }
 
-/** "2024-10" → "Okt 2024". Nilai TODO dibiarkan apa adanya. */
+/** "2024-10" → "Oct 2024". Nilai TODO dibiarkan apa adanya. */
 export function formatMonth(value: string | null): string {
-  if (!value) return "sekarang";
+  if (!value) return "present";
   const m = /^(\d{4})-(\d{2})$/.exec(value);
   if (!m) return value;
-  const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const BULAN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   return `${BULAN[Number(m[2]) - 1]} ${m[1]}`;
 }
 
@@ -138,9 +138,9 @@ export function formatPeriod(start: string, end: string | null): string {
 }
 
 export const STATUS_LABEL: Record<WorkFrontmatter["status"], string> = {
-  shipped: "Selesai",
-  wip: "Sedang berjalan",
-  archived: "Arsip",
+  shipped: "Shipped",
+  wip: "In progress",
+  archived: "Archived",
 };
 
 /**
@@ -165,5 +165,5 @@ export function domainTone(domain: string[]): DomainTone {
 export const TONE_LABEL: Record<DomainTone, string> = {
   ml: "Machine Learning",
   web: "Web & Backend",
-  research: "Riset & NLP",
+  research: "Research & NLP",
 };

@@ -50,6 +50,11 @@ export const profileSchema = z.object({
   }),
   seeking: z.string(),
   avatar: z.string(),
+  /**
+   * Potret hero, satu per peran (/ML, /NLP, /Web, /Data), berganti
+   * bersama kata perannya. Kosong = hero memakai `avatar` saja.
+   */
+  portraits: z.array(z.string()).max(4).optional(),
   bio: z.object({
     short: z.string().min(1).max(300),
     long: z.string().min(1),
@@ -240,6 +245,19 @@ export const workFrontmatterSchema = z.object({
   }),
   cover: z.string().optional(),
   gallery: z.array(z.string()).optional(),
+  /**
+   * Tampilan kartu koleksi di beranda. SEMUANYA opsional: kalau tidak
+   * diisi, judul kartu diambil dari `title` (bagian sebelum " - "),
+   * warna dari urutan proyek, dan visual dari domain. Isi hanya kalau
+   * hasil otomatisnya kurang pas, misalnya judul yang terlalu panjang.
+   */
+  card: z
+    .object({
+      title: z.string().max(18, "Judul kartu maksimal 18 karakter").optional(),
+      color: z.enum(["lime", "pink", "orange", "blue", "cream", "mint"]).optional(),
+      visual: z.enum(["graph", "matrix", "radial", "bars", "bids", "gauge"]).optional(),
+    })
+    .optional(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
