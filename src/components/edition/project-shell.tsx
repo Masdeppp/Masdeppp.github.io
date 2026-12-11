@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { SETTLED, depart, flightActive, land, launch, plainClick, reducedMotion } from "./flight";
+import { SETTLED, depart, flightActive, land, launch, pendingReturn, plainClick, reducedMotion } from "./flight";
 import { markCollected } from "./collection";
 
 /**
@@ -47,7 +47,17 @@ export function ProjectShell({
     // Tombol × baru muncul setelah salinan kartu yang terbang dilepas,
     // supaya tidak tertutup kartu itu lalu muncul mendadak.
     const docked = () => el.classList.add("is-docked");
-    if (flightActive()) {
+    // Pulang lewat tombol back dari kartu "berikutnya" (misalnya DEVA →
+    // IndoBERT → back): salinan kartu yang terbang mendarat di kartu itu
+    // di bawah halaman ini, kebalikan dari saat kartu itu dibuka.
+    const back = flightActive() ? pendingReturn() : null;
+    const ret = back ? el.querySelector<HTMLElement>(`.proj__next .mcard[data-card="${back}"]`) : null;
+    if (ret) {
+      el.classList.add("is-in", "is-docked");
+      const r = ret.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
+      requestAnimationFrame(() => land(ret));
+    } else if (flightActive()) {
       window.addEventListener(SETTLED, docked, { once: true });
       // Tirai mulai naik; judul ikut naik saat tirai setengah jalan.
       requestAnimationFrame(() => {
@@ -84,10 +94,17 @@ export function ProjectShell({
     // "berikutnya" sempat terlihat di balik tirai. Matikan pemulihan itu
     // untuk entri ini dan tahan posisi gulir sampai beranda dipasang;
     // beranda sendiri menggulir ke kartunya (collection.tsx).
+    // Tujuan yang mendapat gerak kartu: beranda, atau halaman kartu lain
+    // (yang membuka kartu ini lewat kartu "berikutnya"). Back ke alamat yang
+    // sama (lompatan #bagian dari daftar isi) dan halaman lain dibiarkan biasa.
+    const own = location.pathname;
+    const CARD_PAGE = /^\/(?:journey|contact|work\/[^/]+)\/?$/;
     let hold: (() => void) | null = null;
     const pop = (e: PopStateEvent) => {
       if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) return false;
-      if (flightActive() || reducedMotion() || location.pathname !== "/") return false;
+      const to = location.pathname;
+      if (to === own || (to !== "/" && !CARD_PAGE.test(to))) return false;
+      if (flightActive() || reducedMotion()) return false;
       if (!el.querySelector(".mcard.is-dock")) return false;
       const y = window.scrollY;
       history.scrollRestoration = "manual";
@@ -96,7 +113,7 @@ export function ProjectShell({
         if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
       };
       window.addEventListener("scroll", hold);
-      depart(id, router, "/" + location.search + location.hash, { replace: true });
+      depart(id, router, to + location.search + location.hash, { replace: true });
       return true;
     };
     const w = window as Window & { __kartuKembali?: (e: PopStateEvent) => boolean };
