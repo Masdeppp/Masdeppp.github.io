@@ -16,3 +16,6 @@ next-env.d.ts
 /content/*.pdf
 /content/REVIEW.md
 /content/RECOVERY.md
+
+.vercel
+.env*
