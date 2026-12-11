@@ -33,38 +33,20 @@ links:
 cover: /images/work/obye/cover.webp
 ---
 
-## Context
-
-Bangkit Academy 2024 Batch 2 capstone project, built by a cross-path team
-during the capstone phase. The team's repositories are split three ways:
-`MLTrain` (model + prediction API), `akun-management`, and `android-api`.
-
-As the Machine Learning member, I was responsible for data scraping, data
-preprocessing, model training, model evaluation, and deploying the model to
-Cloud Run.
+Bangkit Academy 2024 capstone. I was the ML member: data, training, evaluation,
+and deployment.
 
 ## Problem
 
-Many people want to reach a healthy weight but do not know which factors affect
-their weight, or how to get there.
+Many people want a healthy weight but do not know which habits affect it.
 
-## Approach & Technical Decisions
+## Approach
 
-A TensorFlow model maps **18 lifestyle features** to **7 obesity levels**,
-wrapped as a REST API and deployed to Cloud Run.
-
-- **Three feature groups**: demographics & physical, eating habits, and daily
-  behavior (activity, water intake, transportation)
-- **Three endpoints**: `GET /` status, `POST /predict` classification,
-  `GET /predict/{id}` history lookup
-- **Every prediction is stored in Cloud SQL**, which gives users a history and
-  gives the team real data to retrain the model
+- Classifies 18 lifestyle features into 7 obesity levels
+- Served as a REST API on Cloud Run
+- Saves every prediction to Cloud SQL as history
 
 ## Results
 
-The model uses a RandomForestClassifier with 0.953 accuracy on the test set,
-the highest among the algorithms compared: KNeighborsClassifier, SVC,
-DecisionTreeClassifier, AdaBoostClassifier, GradientBoostingClassifier, and
-SGDClassifier.
-
-A capstone project, not released to the public.
+Random Forest scored 0.953 test accuracy, the best of 7 algorithms compared.
+Not released to the public.

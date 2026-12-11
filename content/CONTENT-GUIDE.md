@@ -57,6 +57,13 @@ HR non-teknis akan memindai dalam 30 detik: nama, posisi, perusahaan, angka.
 Engineer akan membaca dalam 10 menit: trade-off, alasan, refleksi.
 Karena itu setiap bagian punya ringkasan pendek di atas dan kedalaman di bawah.
 
+**6. Pendek, karena tidak ada yang membaca teks panjang.**
+Halaman kartu dipindai, bukan dibaca. Satu halaman proyek idealnya di bawah
+120 kata: satu kalimat konteks, Problem maksimal 2 kalimat, Approach maksimal
+4 poin (masing-masing di bawah 10 kata), Results 1–2 kalimat atau satu tabel.
+Entri di `timeline.json`: satu kalimat `summary`, maksimal 2 `highlights`
+pendek. Kedalamannya disimpan untuk interview dan README repo.
+
 ---
 
 ## Trik Menulis Bio (`profile.json` → `bio.long`)

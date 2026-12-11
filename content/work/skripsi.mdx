@@ -1,7 +1,7 @@
 ---
 slug: skripsi
 title: IndoBERT + Graph Neural Network for Hate Speech Detection
-tagline: Combining sentence-level context with the structure of links between tweets to classify 12 labels at once.
+tagline: IndoBERT plus a word graph (GATv2) to classify 12 hate speech labels at once.
 featured: true
 order: 1
 status: wip
@@ -35,56 +35,23 @@ card:
   title: IndoBERT + GNN
 ---
 
-> **Full title:** *Integrating IndoBERT and Graph Neural Networks for
-> Structure-Aware Text Representation in Multi-Label Indonesian Hate Speech
-> Detection on Social Media.*
-
-## Context
-
-Undergraduate thesis in Informatics at Universitas Sebelas Maret, still in progress.
-
-The research is now at the pre-proposal stage. My understanding and my
-supervisor's still differ on how the graph should be shaped and implemented,
-so the next revisions will align the two and carry the research to completion.
+Undergraduate thesis in Informatics at Universitas Sebelas Maret, still in
+progress.
 
 ## Problem
 
-Hate speech detection in Indonesian lags far behind English because NLP
-resources for the language are limited. Slang, abbreviations, code-mixing, and
-sarcasm make keyword-based approaches miss often.
+Indonesian hate speech is full of slang, abbreviations, and code-mixing, so
+keyword filters miss a lot. Most models also read each tweet in isolation.
 
-The second problem is subtler: ordinary text models read every tweet **in
-isolation**. Hate speech on social media rarely stands alone; it is the
-interaction between comments and users that makes something hate speech.
-That context is lost when each comment is treated as a separate piece of text.
+## Approach
 
-## Approach & Technical Decisions
-
-Two sources of information are combined: **sentence meaning** and **the structure of links between tweets**.
-
-- **IndoBERT** produces a contextual representation of each tweet. This is what
-  handles slang, code-mixing, and context-dependent meaning
-- **A Graph Neural Network** treats tweets as nodes and propagates information
-  between connected nodes, so classifying one tweet also draws on the context
-  of its neighbors
-- **Hierarchical multi-label classification** with 12 labels: base detection
-  (`HS`, `Abusive`), target (individual, group, religion, race, physical,
-  gender, other), and intensity (weak, moderate, strong)
-
-> **Why IndoBERT alone is not enough.**
-> IndoBERT understands what a single sentence says, but knows nothing about
-> how sentences relate. The GNN adds the layer that makes the model
-> "structure-aware".
-
-> **The labels are not independent.**
-> A tweet cannot be `HS_Strong` without being `HS`. This hierarchy is part of
-> the problem, not just 12 separate binary classifications.
+- **IndoBERT** reads the meaning of each tweet
+- **A GATv2 graph** links tweets through the words they share
+- **12 labels with a hierarchy**: a tweet cannot be `HS_Strong` without `HS`
 
 ## Results
 
-Provisional numbers from the first full experiment: 7 model variants, each
-trained with 5 random seeds (35 runs, about 6 hours on a Kaggle T4 GPU), scored
-on a held-out test set of 1,976 tweets.
+Provisional: 7 model variants × 5 seeds (35 runs), tested on 1,976 tweets.
 
 | Model | micro-F1 | macro-F1 | Exact match |
 | --- | --- | --- | --- |
@@ -92,12 +59,10 @@ on a held-out test set of 1,976 tweets.
 | + GATv2 graph, gated (main model) | 0.8035 ±0.0029 | 0.7626 ±0.0044 | 0.7052 ±0.0110 |
 | + GATv2 graph + word co-occurrence | 0.8055 ±0.0034 | 0.7635 ±0.0039 | 0.7046 ±0.0081 |
 
-Mean ± standard deviation over the 5 seeds. Exact match counts a tweet as
-correct only when all 12 labels are right.
+Mean ±standard deviation over the 5 seeds. Exact match means all 12 labels are
+right.
 
 > **Honest reading: the graph has not beaten IndoBERT yet.**
-> The main model is less than 0.001 micro-F1 above the baseline, and a paired
-> t-test over the 5 seeds gives p = 0.83, so there is no measurable difference.
-> None of the paired comparisons in the ablation is significant (every
-> p > 0.25). The one consistent sign is exact match, about 1.3 points higher,
-> which still needs its own significance test.
+> Main model vs baseline: p = 0.83 (paired t-test over 5 seeds), and no
+> comparison in the ablation is significant. Exact match is about 1.3 points
+> higher, which still needs its own test.

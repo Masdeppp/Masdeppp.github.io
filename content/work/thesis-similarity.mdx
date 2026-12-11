@@ -28,34 +28,19 @@ links:
 cover: /images/work/thesis-similarity/cover.webp
 ---
 
-## Context
-
-Built during my internship as a Machine Learning Engineer at Sekolah Tinggi
-Agama Buddha Negeri Raden Wijaya, April–June 2026.
-Requested by STABN as one of the requirements for completing the internship.
+Internship project at STABN Raden Wijaya, requested by the campus.
 
 ## Problem
 
-Students submit thesis titles with no practical way to find out whether a
-similar topic has already been researched at the same campus. Lecturers check
-by hand, which is slow, inconsistent, and depends on someone's memory of the
-repository.
+Students had no quick way to check whether their thesis topic had already been
+researched. Lecturers checked by hand and from memory.
 
-## Approach & Technical Decisions
+## Approach
 
-The pipeline is deliberately straightforward:
-
-- **TF-IDF**: 10% weight (word level) + 5% (character level).
-- **BM25**: 20% weight with parameters k1 = 1.5 and b = 0.5.
-- **Jaccard similarity**: 70% weight; phrases of 3 or more words score higher, common keywords score low.
-- Combining all three makes the score more robust to differences in title length and phrasing.
-
-- When the Jaccard score cannot be used fully (too few keywords), its remaining weight is redistributed proportionally to TF-IDF and BM25.
-- **Very similar:** a title scores ≥ 68%.
-- **Common topic:** average keyword saturation ≥ 35% and more than 20 similar titles.
-- **Safe:** meets neither criterion above.
+- Blends three scores: phrase overlap (Jaccard), BM25, and TF-IDF
+- Flags a title as **very similar** at 68% or more
+- Warns when a topic is already **common** (20+ similar titles)
 
 ## Results
 
-The website detects similar thesis titles fairly accurately, and the campus now
-uses it to prevent duplicate thesis titles.
+The campus now uses it to screen new thesis titles.
