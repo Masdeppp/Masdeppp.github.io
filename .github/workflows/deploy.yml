@@ -1,10 +1,15 @@
-# Build situs jadi file statis lalu publikasikan ke GitHub Pages
-# setiap ada push ke branch main.
-name: Deploy ke GitHub Pages
+# Situs utama sekarang di Vercel (masdeppp.vercel.app), yang build otomatis
+# setiap push. GitHub Pages hanya menyajikan halaman pengalih supaya link lama
+# masdeppp.github.io/... tetap jalan dan diteruskan ke alamat yang sama di Vercel.
+# 404.html ikut mengalihkan, jadi link ke halaman mana pun tetap sampai.
+name: Alihkan GitHub Pages ke Vercel
 
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/pages-redirect/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,15 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: .github/pages-redirect
 
   deploy:
     needs: build
