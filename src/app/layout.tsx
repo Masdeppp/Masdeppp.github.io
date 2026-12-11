@@ -11,6 +11,13 @@ import "./globals.css";
    terbaca. */
 const JS_SCRIPT = `document.documentElement.classList.add("js")`;
 
+/* Penahan tombol back. Harus terdaftar sebelum pendengar popstate milik
+   Next (peramban memanggil pendengar di window sesuai urutan daftar), jadi
+   dipasang di sini, bukan di komponen. Halaman kartu mengisi
+   window.__kartuKembali (project-shell.tsx); kalau ia mengembalikan true,
+   Next ditahan dulu supaya kartu sempat pulang dengan animasinya. */
+const BACK_SCRIPT = `addEventListener("popstate",function(e){var f=window.__kartuKembali;if(f&&f(e))e.stopImmediatePropagation()},true)`;
+
 export function generateMetadata(): Metadata {
   const p = getProfile();
   return {
@@ -54,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BACK_SCRIPT }} />
       </head>
       <body>
         <a href="#main" className="sr-only">

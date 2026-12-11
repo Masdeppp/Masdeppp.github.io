@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { SETTLED, depart, flightActive, land, launch, plainClick } from "./flight";
+import { SETTLED, depart, flightActive, land, launch, plainClick, reducedMotion } from "./flight";
 import { markCollected } from "./collection";
 
 /**
@@ -14,7 +14,7 @@ import { markCollected } from "./collection";
  * memberi tahu flight.ts (land) di mana kartu slotnya; tirai pergi, kartu
  * meluncur ke slot kiri atas, lalu judul naik huruf per huruf (.is-in).
  *
- * Tombol ×, "← Collection", dan Esc membalik gerak itu: kartu membesar ke
+ * Tombol ×, "← Collection", Esc, dan tombol back membalik gerak itu: kartu membesar ke
  * tengah lalu kembali ke tempatnya di koleksi. Kartu "berikutnya" di
  * bawah halaman membuka dengan gerak yang sama seperti dari koleksi.
  */
@@ -71,11 +71,29 @@ export function ProjectShell({
     };
     window.addEventListener("keydown", esc);
 
+    // Tombol back HP/peramban ke beranda: pakai gerak yang sama dengan ×.
+    // Saat popstate datang, URL sudah mundur ke beranda tapi halaman belum
+    // diganti. Penahan di layout (BACK_SCRIPT) memanggil fungsi ini sebelum
+    // Next; kalau hasilnya true, Next ditahan, kartu membesar ke tengah,
+    // tirai menutup, lalu router.replace memasang beranda di entri yang sama.
+    // Kalau peramban sudah menganimasikan sendiri (geser-kembali di iOS),
+    // atau tujuannya bukan beranda, biarkan Next bekerja seperti biasa.
+    const pop = (e: PopStateEvent) => {
+      if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) return false;
+      if (flightActive() || reducedMotion() || location.pathname !== "/") return false;
+      if (!el.querySelector(".mcard.is-dock")) return false;
+      depart(id, router, "/" + location.search + location.hash, { replace: true });
+      return true;
+    };
+    const w = window as Window & { __kartuKembali?: (e: PopStateEvent) => boolean };
+    w.__kartuKembali = pop;
+
     return () => {
       window.clearTimeout(t);
       document.body.classList.remove("has-dock");
       el.removeEventListener("click", next, true);
       window.removeEventListener("keydown", esc);
+      if (w.__kartuKembali === pop) delete w.__kartuKembali;
       window.removeEventListener(SETTLED, docked);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

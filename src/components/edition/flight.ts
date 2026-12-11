@@ -13,7 +13,7 @@
  *      tengah ke slot. Begitu mendarat, salinan dilepas dan kartu slot
  *      ditampilkan lagi — posisinya sama persis, jadi tidak ada lompatan.
  *
- * Tutup (×, "← Koleksi", Esc) adalah kebalikannya: kartu di slot membesar
+ * Tutup (×, "← Koleksi", Esc, tombol back) adalah kebalikannya: kartu di slot membesar
  * ke tengah, tirai menutup, beranda digulir ke kartu itu, lalu kartu
  * kembali ke tempatnya di koleksi.
  *
@@ -22,7 +22,10 @@
  * dikurangi, kartu tetap tautan biasa.
  */
 
-type Router = { push: (href: string, opts?: { scroll?: boolean }) => void };
+type Router = {
+  push: (href: string, opts?: { scroll?: boolean }) => void;
+  replace: (href: string, opts?: { scroll?: boolean }) => void;
+};
 
 const CURTAIN = 1200;
 const FLY = 1000;
@@ -117,10 +120,10 @@ const glide = (el: HTMLElement, from: string, to: string) =>
   el.animate([{ transform: from }, { transform: to }], { duration: FLY, easing: EXPO_IN_OUT, fill: "forwards" }).finished;
 
 /**
- * Kartu ke tengah + tirai menutup → pindah halaman → tirai pergi + kartu
- * ke tempat barunya. `card` boleh null (hanya tirai).
+ * Kartu ke tengah + tirai menutup → pindah halaman (`go`) → tirai pergi +
+ * kartu ke tempat barunya. `card` boleh null (hanya tirai).
  */
-function travel(card: HTMLElement | null, href: string, router: Router, before?: () => void) {
+function travel(card: HTMLElement | null, go: () => void, before?: () => void) {
   const l = layer();
   if (!l) return false;
   active = true;
@@ -145,7 +148,7 @@ function travel(card: HTMLElement | null, href: string, router: Router, before?:
     .animate([{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }], opts)
     .finished.then(() => {
       before?.();
-      router.push(href);
+      go();
       return Promise.race([landed, timeout]);
     })
     .then((target) => {
@@ -190,19 +193,34 @@ export function land(target?: HTMLElement | null) {
  */
 export function launch(card: HTMLElement, href: string, router: Router) {
   if (active || reducedMotion()) return false;
-  return travel(card, href, router);
+  return travel(card, () => router.push(href), undefined);
 }
 
-/** Halaman → koleksi (tombol ×, "← Koleksi", Esc). */
-export function depart(id: string, router: Router, href = "/") {
+/**
+ * Halaman → koleksi (tombol ×, "← Koleksi", Esc, dan tombol back).
+ *
+ * `replace`: dipakai tombol back HP/peramban. Saat itu riwayat sudah mundur
+ * ke beranda, jadi entri itu ditimpa, bukan ditambah entri baru, dan
+ * tombol forward tetap membuka kartu tadi.
+ * `remember`: catat kartu ini supaya koleksi menggulir ke sana dan kartunya
+ * mendarat di tempatnya.
+ */
+export function depart(
+  id: string,
+  router: Router,
+  href = "/",
+  { replace = false, remember = true }: { replace?: boolean; remember?: boolean } = {}
+) {
   if (active) return;
-  const remember = () => {
+  const note = () => {
+    if (!remember) return;
     try {
       sessionStorage.setItem(RETURN_KEY, id);
     } catch {}
   };
+  const go = () => (replace ? router.replace(href) : router.push(href));
   const dock = document.querySelector<HTMLElement>(".mcard.is-dock");
-  if (reducedMotion() || !travel(dock, href, router, remember)) router.push(href);
+  if (reducedMotion() || !travel(dock, go, note)) go();
 }
 
 /** Id kartu yang baru ditinggalkan, kalau beranda dibuka lewat tirai. */
