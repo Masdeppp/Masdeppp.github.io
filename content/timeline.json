@@ -8,9 +8,9 @@
       "location": "Surakarta, Central Java",
       "startDate": "2022-08",
       "endDate": null,
-      "summary": "Informatics degree, focused on AI and machine learning.",
+      "summary": "Undergraduate Informatics program focused on Artificial Intelligence and Machine Learning, especially applying ML to healthcare problems and predictive analytics.",
       "highlights": [
-        "Thesis: IndoBERT + GNN for hate speech detection",
+        "Thesis: integrating IndoBERT and a Graph Neural Network for multi-label Indonesian hate speech detection",
         "GPA 3.5"
       ],
       "stack": [
@@ -30,10 +30,11 @@
       "location": "Remote",
       "startDate": "2024-09",
       "endDate": "2024-12",
-      "summary": "4-month, full-time ML program under a Google curriculum.",
+      "summary": "A 4-month, full-time intensive program on the Machine Learning path under a Google curriculum, part of MSIB Kampus Merdeka. Completed with 23 course certificates and a capstone project.",
       "highlights": [
-        "23 course certificates",
-        "ML Engineer on the Obye capstone"
+        "Completed the Machine Learning Specialization (DeepLearning.AI & Stanford) and the TensorFlow Developer Professional Certificate",
+        "Studied deep learning, computer vision, NLP, GANs, and deploying models to the browser and mobile devices",
+        "Served as ML Engineer on the Obye capstone project"
       ],
       "stack": [
         "TensorFlow",
@@ -55,8 +56,10 @@
       "location": "Bokoharjo Village",
       "startDate": "2025-07",
       "endDate": "2025-08",
-      "summary": "Led a cross-major student team helping village businesses sell through WhatsApp Business.",
-      "highlights": [],
+      "summary": "Led a multidisciplinary team in a digital transformation program for village small businesses (UMKM), focused on adopting WhatsApp Business as a sales and customer service channel.",
+      "highlights": [
+        "Trained small business owners and village officials to use digital communication tools"
+      ],
       "stack": [],
       "link": ""
     },
@@ -68,9 +71,11 @@
       "location": "Wonogiri",
       "startDate": "2026-04",
       "endDate": "2026-06",
-      "summary": "Built a tool that flags thesis titles too similar to past ones.",
+      "summary": "Built an NLP system that measures how similar a submitted thesis title is to the existing title repository, as an early warning for duplicate research topics.",
       "highlights": [
-        "Now used by the campus to screen new titles"
+        "Applied TF-IDF vectorization and cosine similarity to measure the degree of similarity",
+        "Built a text preprocessing pipeline: case folding, tokenization, stopword removal",
+        "The campus uses the system to check thesis titles submitted by students for similarity"
       ],
       "stack": [
         "Python",
@@ -88,8 +93,10 @@
       "location": "Wonogiri",
       "startDate": "2026-04",
       "endDate": "2026-06",
-      "summary": "Kept the campus academic system (SIAKAD) running and fixed user issues.",
-      "highlights": [],
+      "summary": "Provided technical support for academic staff and students, and maintained the Academic Information System (SIAKAD).",
+      "highlights": [
+        "Diagnosed and resolved software, system, and user issues"
+      ],
       "stack": [],
       "link": ""
     }

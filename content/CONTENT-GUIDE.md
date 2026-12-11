@@ -57,12 +57,14 @@ HR non-teknis akan memindai dalam 30 detik: nama, posisi, perusahaan, angka.
 Engineer akan membaca dalam 10 menit: trade-off, alasan, refleksi.
 Karena itu setiap bagian punya ringkasan pendek di atas dan kedalaman di bawah.
 
-**6. Pendek, karena tidak ada yang membaca teks panjang.**
-Halaman kartu dipindai, bukan dibaca. Satu halaman proyek idealnya di bawah
-120 kata: satu kalimat konteks, Problem maksimal 2 kalimat, Approach maksimal
-4 poin (masing-masing di bawah 10 kata), Results 1–2 kalimat atau satu tabel.
-Entri di `timeline.json`: satu kalimat `summary`, maksimal 2 `highlights`
-pendek. Kedalamannya disimpan untuk interview dan README repo.
+**6. Ringkas, tapi faktanya jangan hilang.**
+Halaman kartu dipindai, bukan dibaca, jadi pangkas pengulangan dan kalimat
+basa-basi, bukan fakta. Angka, nama program, sertifikat, peran, dan hasil
+tetap ditulis. Patokan halaman proyek: satu paragraf konteks pendek, Problem
+maksimal 2 kalimat (atau 2 paragraf pendek), Approach maksimal 5 poin
+(masing-masing 1–2 baris), Results 1–3 kalimat atau satu tabel. Entri di
+`timeline.json`: `summary` 1–2 kalimat, `highlights` hanya yang menambah fakta
+baru (jangan mengulang `summary`).
 
 ---
 

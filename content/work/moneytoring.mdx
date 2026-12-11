@@ -22,10 +22,10 @@ stack:
 metrics:
   - label: MVP screens
     value: "11"
-    note: designed in Figma
+    note: designed in Figma and wired into a clickable prototype
   - label: Automated tests
     value: "200+"
-    note: 100% engine coverage
+    note: the calculation engine has 100% coverage
   - label: Phase 1 slices done
     value: "7 / 12"
 links:
@@ -37,23 +37,36 @@ card:
   visual: gauge
 ---
 
-A solo project, from Figma design to Flutter code. Phase 1 (the MVP) is in
-progress.
+A personal finance app for Android that I am building alone, from the product
+requirements and Figma design system to the Flutter code. Phase 1 (the MVP) is
+being built slice by slice.
 
 ## Problem
 
-A Rp 3 million balance feels safe, even when Rp 2.2 million of it is already
-owed before payday.
+A balance of Rp 3 million feels safe, even when Rp 2.2 million of it already
+belongs to rent and an instalment due on the 25th. Most finance apps count
+calendar months, while many people in Indonesia live from payday to payday.
 
 ## Approach
 
-> **Safe-to-Spend = balance − bills due before payday − savings − 5% buffer**,
-> shown as a daily allowance.
+The home screen leads with one number: **Safe-to-Spend until the next payday**.
 
-- Cycles run from payday to payday, not by calendar month
-- Offline and private: encrypted on the phone, no account
-- Calculation engine tested at 100% coverage
+> **Safe-to-Spend = balance − unpaid bills before payday − savings target − a 5% buffer.**
+> Divided by the days left, it becomes a daily allowance.
+
+- **Payday cycles, not calendar months**: a payday on a weekend or national
+  holiday moves to the working day before, as Indonesian payrolls do
+- **Offline and private**: no account and no server; data stays in an encrypted
+  SQLite database (Drift) on the phone
+- **A pure Dart engine**: tested on its own at 100% coverage, with money stored
+  as whole numbers to avoid rounding errors
+- **Intelligence in tiers**: rule-based alerts first, on-device models only once
+  there is enough data
+- **Design before code**: 11 MVP screens and a Light/Dark token system
+  (88 pairs checked against WCAG AA) in Figma
 
 ## Results
 
-7 of 12 Phase 1 slices are done. Risk alerts are next.
+Seven of the twelve Phase 1 slices are done: the engine, the data layer,
+onboarding, adding transactions, the transaction list, obligations, and
+settings with named savings goals. Risk alerts are next.

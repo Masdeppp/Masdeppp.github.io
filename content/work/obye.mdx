@@ -33,20 +33,29 @@ links:
 cover: /images/work/obye/cover.webp
 ---
 
-Bangkit Academy 2024 capstone. I was the ML member: data, training, evaluation,
-and deployment.
+Bangkit Academy 2024 Batch 2 capstone, built by a cross-path team (ML, Cloud
+Computing, Mobile Development). As the ML member, I handled data scraping,
+preprocessing, model training, evaluation, and deployment to Cloud Run.
 
 ## Problem
 
-Many people want a healthy weight but do not know which habits affect it.
+Many people want to reach a healthy weight but do not know which factors affect
+their weight, or how to get there.
 
 ## Approach
 
-- Classifies 18 lifestyle features into 7 obesity levels
-- Served as a REST API on Cloud Run
-- Saves every prediction to Cloud SQL as history
+A model maps **18 lifestyle features** to **7 obesity levels**, served as a
+REST API on Cloud Run.
+
+- **Three feature groups**: demographics & physical, eating habits, and daily
+  behavior (activity, water intake, transportation)
+- **Three endpoints**: `GET /` status, `POST /predict` classification,
+  `GET /predict/{id}` history lookup
+- **Every prediction is stored in Cloud SQL**: a history for users, and real
+  data for retraining the model
 
 ## Results
 
-Random Forest scored 0.953 test accuracy, the best of 7 algorithms compared.
-Not released to the public.
+RandomForestClassifier reached 0.953 accuracy on the test set, the best of the
+7 algorithms compared (also KNN, SVC, Decision Tree, AdaBoost, Gradient
+Boosting, and SGD). A capstone project, not released to the public.

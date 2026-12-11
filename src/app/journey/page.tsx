@@ -36,8 +36,7 @@ export default function Journey() {
       ]}
       next={getNextCard("profil")}
     >
-      {/* Cukup kalimat pertama; bio lengkap sudah ada di beranda. */}
-      <p className="proj__tagline">{p.bio.short.split(/(?<=\.)\s/)[0]}</p>
+      <p className="proj__tagline">{p.bio.short}</p>
 
       <ol className="jalan">
         {entries.map((e) => (
