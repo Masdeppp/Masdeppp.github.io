@@ -65,8 +65,16 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
     const want = panels.map(() => 0);
     const io: IntersectionObserver[] = [];
 
+    const tocList = root.querySelector<HTMLElement>(".bab__toc ol");
     const mark = (i: number) => {
       links.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
+      // Daftar isi yang lebih lebar dari layar (HP): geser supaya bab aktif
+      // terlihat. Hanya scroll mendatar daftar itu, bukan halaman.
+      const a = links[i];
+      if (tocList && a && tocList.scrollWidth > tocList.clientWidth + 1) {
+        const left = tocList.scrollLeft + a.getBoundingClientRect().left - tocList.getBoundingClientRect().left - 24;
+        tocList.scrollTo({ left: Math.max(0, left), behavior: reducedMotion() ? "auto" : "smooth" });
+      }
     };
 
     /* ---------- mode pin ---------- */
@@ -132,7 +140,9 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
 
     const measure = () => {
       if (mode !== "pin") return;
-      const vh = window.innerHeight;
+      // Tinggi panggung (100svh) dipakai sebagai ukuran layar: tetap saat
+      // bilah alamat HP muncul/hilang.
+      const vh = stage.offsetHeight;
       const viewH = view.clientHeight;
       let acc = 0;
       // Panel teks yang tidak muat selayar (atau berisi tabel) memakai huruf
@@ -211,7 +221,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
 
     const setMode = () => {
       balance();
-      const m = window.innerWidth > 900 && window.innerHeight >= 560 && !reducedMotion() ? "pin" : "stack";
+      const m = window.innerHeight >= 480 && !reducedMotion() ? "pin" : "stack";
       if (m === mode) return measure();
       mode = m;
       root.classList.toggle("is-pin", m === "pin");
@@ -264,6 +274,18 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       cancelAnimationFrame(rz);
       rz = requestAnimationFrame(setMode);
     };
+    // Bilah alamat HP muncul/hilang saat scroll mengubah tinggi jendela
+    // sedikit; itu tidak perlu menghitung ulang (bisa membuat bab melompat).
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    const onWindow = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === lastW && Math.abs(h - lastH) < 160) return;
+      lastW = w;
+      lastH = h;
+      onResize();
+    };
     const ro = new ResizeObserver(() => {
       if (mode === "pin") onResize();
     });
@@ -273,7 +295,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
     root.addEventListener("click", onClick);
     root.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onWindow);
 
     // Dibuka dengan #bab di alamat: langsung ke bab itu.
     const hashed = panels.findIndex((p) => `#${p.id}` === decodeURIComponent(location.hash));
@@ -287,7 +309,7 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
       root.removeEventListener("click", onClick);
       root.removeEventListener("focusin", onFocus);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", onWindow);
     };
   }, []);
 

@@ -885,12 +885,24 @@ body:has(.proj) .ajak { display: none; }
    tinggi dari layar tetap mulai dari atas (margin auto menjadi 0). */
 .bab.is-pin .bab__inner { margin-block: auto; padding: 26px 0 9vh; will-change: transform; }
 .bab.is-pin .bab__title { font-size: clamp(3.2rem, min(6vw, 11vh), 7rem); }
-/* Panel teks pendek: huruf lebih besar, kolomnya menyisakan sisi kanan
-   untuk angka besar. Panel tinggi (.is-tall) kembali ke ukuran biasa. */
-.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__inner { max-width: 60cqw; }
-.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text :is(p:not(.jalan__stack), li) { font-size: clamp(1.2rem, 1.6vw, 1.6rem); line-height: 1.42; }
-.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::before { top: 0.22em; }
-.bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::after { top: calc(0.22em + 5px); }
+/* Panel teks pendek di layar lebar: huruf lebih besar, kolomnya menyisakan
+   sisi kanan untuk angka besar. Panel tinggi (.is-tall) ukuran biasa. */
+@container (min-width: 861px) {
+  .bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__inner { max-width: 60cqw; }
+  .bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text :is(p:not(.jalan__stack), li) { font-size: clamp(1.2rem, 1.6vw, 1.6rem); line-height: 1.42; }
+  .bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::before { top: 0.22em; }
+  .bab.is-pin .bab__panel:not(:has(.bab__steps), .is-tall) .bab__text ul > li::after { top: calc(0.22em + 5px); }
+}
+/* Lintasan sempit (HP): kartu langkah mendatar, nomor di kiri teks,
+   supaya beberapa kartu muat selayar. */
+@container (max-width: 560px) {
+  .bab.is-pin .bab__steps { margin-top: 22px; gap: 16px; }
+  .bab.is-pin .bab__step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 14px 16px 16px; }
+  .bab.is-pin .bab__no { grid-row: 1 / span 2; padding: 2px 0 0; font-size: 2.3rem; }
+  .bab.is-pin .bab__step h3 { font-size: 0.98rem; }
+  .bab.is-pin .bab__desc { margin-top: 4px; font-size: 0.86rem; line-height: 1.4; }
+  .bab.is-pin .bab__after { font-size: 0.9rem; }
+}
 .bab.is-pin .bab__inner > * { transition: opacity 0.7s var(--ease-out), transform 1s var(--ease-out); }
 .bab.is-pin .bab__inner > .bab__text { transition-delay: 0.14s; }
 .bab.is-pin .bab__panel:not(.is-on) .bab__inner > :not(.bab__steps, .bab__after) { opacity: 0; transform: translateX(-64px); }
@@ -931,6 +943,21 @@ body:has(.proj) .ajak { display: none; }
   .bab__panel + .bab__panel { margin-top: 72px; }
   .bab__steps { gap: 18px; }
   .bab__no { padding-bottom: 20px; font-size: 2.8rem; }
+  /* HP dipin: daftar isi satu baris yang bisa digeser, isi lebih rapat. */
+  .bab.is-pin .bab__stage { padding-top: 76px; }
+  .bab.is-pin .bab__toc ol { flex-wrap: nowrap; gap: 22px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+  .bab.is-pin .bab__toc ol::-webkit-scrollbar { display: none; }
+  .bab.is-pin .bab__toc a { padding-bottom: 12px; font-size: 0.86rem; }
+  .bab.is-pin .bab__toc a::after { bottom: 0; }
+  .bab.is-pin .bab__view { margin-top: 8px; }
+  .bab.is-pin .bab__panel { padding-right: 16px; }
+  .bab.is-pin .bab__text table { font-size: 0.78rem; }
+  .bab.is-pin .bab__text :is(th, td) { padding: 7px 5px; }
+  .bab.is-pin .bab__inner { padding: 22px 0 6svh; }
+  .bab.is-pin .bab__title { font-size: clamp(2.5rem, 12vw, 3.3rem); }
+  .bab.is-pin .bab__title + .bab__text { margin-top: 14px; }
+  .bab.is-pin .bab__text { font-size: 1rem; line-height: 1.5; }
+  .bab.is-pin .bab__text blockquote { padding: 12px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .bab.is-stack .bab__inner > :not(.bab__steps), .js .bab.is-stack .bab__step { opacity: 1; transform: none; transition: none; }
