@@ -80,17 +80,24 @@ Two sources of information are combined: **sentence meaning** and **the structur
 > A tweet cannot be `HS_Strong` without being `HS`. This hierarchy is part of
 > the problem, not just 12 separate binary classifications.
 
-TODO — explain **how the graph is built** in one or two sentences. The nodes
-are tweets, but what are the edges based on? Embedding similarity, shared
-words, or reply relations? This is the most decisive choice in the whole thesis,
-and the most interesting one to read about.
-
-TODO — how is label imbalance handled, and which metrics are used? Accuracy is
-almost always misleading on imbalanced multi-label data.
-
 ## Results
 
-TODO — still in progress. Fill in any numbers you already have, even
-provisional ones. If you already have IndoBERT alone vs IndoBERT + GNN, that is
-the most important number on this whole page, because it is what proves your
-thesis's contribution.
+Provisional numbers from the first full experiment: 7 model variants, each
+trained with 5 random seeds (35 runs, about 6 hours on a Kaggle T4 GPU), scored
+on a held-out test set of 1,976 tweets.
+
+| Model | micro-F1 | macro-F1 | Exact match |
+| --- | --- | --- | --- |
+| IndoBERT alone (baseline) | 0.8030 ±0.0027 | 0.7632 ±0.0033 | 0.6921 ±0.0080 |
+| + GATv2 graph, gated (main model) | 0.8035 ±0.0029 | 0.7626 ±0.0044 | 0.7052 ±0.0110 |
+| + GATv2 graph + word co-occurrence | 0.8055 ±0.0034 | 0.7635 ±0.0039 | 0.7046 ±0.0081 |
+
+Mean ± standard deviation over the 5 seeds. Exact match counts a tweet as
+correct only when all 12 labels are right.
+
+> **Honest reading: the graph has not beaten IndoBERT yet.**
+> The main model is less than 0.001 micro-F1 above the baseline, and a paired
+> t-test over the 5 seeds gives p = 0.83, so there is no measurable difference.
+> None of the paired comparisons in the ablation is significant (every
+> p > 0.25). The one consistent sign is exact match, about 1.3 points higher,
+> which still needs its own significance test.
