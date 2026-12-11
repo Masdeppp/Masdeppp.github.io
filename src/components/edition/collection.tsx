@@ -201,7 +201,9 @@ export function Collection({
         <span className="koleksi__hint">scroll to reveal · click a card to open</span>
         <p className={`koleksi__count${gold ? " is-gold" : ""}`} aria-live="polite">
           <b>{count}</b>
-          <span>/ {total} {gold ? "· gold card unlocked ↓" : "cards collected"}</span>
+          <span>
+            / {total} <span className="koleksi__words">{gold ? "· gold card unlocked ↓" : "cards collected"}</span>
+          </span>
           <span className="koleksi__meter" aria-hidden="true">
             <i style={{ width: `${(count / total) * 100}%` }} />
           </span>

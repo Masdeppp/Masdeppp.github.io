@@ -266,13 +266,14 @@ body.has-dock .float-logo, body:has(.proj) .float-logo { display: none; }
 .hero-e__dots button::before { content: ""; position: absolute; inset: -17px -4px; }
 
 @media (max-width: 900px) {
-  .hero-e__links a:not(.hero-e__talk) { display: none; }
   .hero-e__intro { left: auto; right: 24px; top: auto; bottom: 90px; width: min(260px, 40vw); }
 }
 @media (max-width: 600px) {
   .hero-e__nav { inset: 28px 16px auto; }
   .hero-e__logo { font-size: 2.4rem; }
-  .hero-e__links a { font-size: 1.2rem; }
+  /* Di HP ketiga menu tetap ada, bertumpuk rata kanan seperti daftar. */
+  .hero-e__links { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .hero-e__links a { font-size: 1.15rem; line-height: 1.15; }
   .hero-e__name { top: 12svh; font-size: min(42vw, 28svh); }
   .hero-e__portrait { height: 58%; }
   /* Di layar sempit kalimat pembuka akan menimpa potret; isinya toh
@@ -387,14 +388,20 @@ body.has-dock .float-logo, body:has(.proj) .float-logo { display: none; }
 .koleksi__slot > .mcard { transform-origin: 0 0; scale: var(--k, 1); }
 .koleksi__slot.koleksi__slot--gold { margin-top: 16vh; }
 
+/* Tablet: bilah tetap satu baris tanpa terpotong. */
+@media (max-width: 1200px) { .koleksi__hint { display: none; } }
+@media (max-width: 900px) { .koleksi__title em { display: none; } }
+
 @media (max-width: 760px) {
   .koleksi__bar { padding-left: max(var(--gutter), 64px); }
   .koleksi__hint { display: none; }
   .koleksi__title { font-size: 1.8rem; }
   .koleksi__title em { display: none; }
-  .koleksi__meter { width: 60px; }
-  /* Setelah kartu emas terbuka, teksnya lebih panjang; meteran tidak muat. */
-  .koleksi__count.is-gold .koleksi__meter { display: none; }
+  /* Di HP cukup angka + meteran ("7 / 7 ▬"); kalimatnya tidak muat dan
+     terpotong di tepi kanan. Warna emas sudah menandai kartu emas terbuka. */
+  .koleksi__count { gap: 8px; }
+  .koleksi__words { display: none; }
+  .koleksi__meter { width: 56px; }
   .koleksi__stage { --sw: min(80vw, 58svh); padding-top: 8vh; }
   .koleksi__slot { margin-left: calc(50% - var(--sw) / 2); }
   .koleksi__slot + .koleksi__slot { margin-top: 56px; }
@@ -860,11 +867,11 @@ body:has(.proj) .ajak { display: none; }
 .topnav__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; margin-left: auto; }
 .topnav__links a { color: inherit; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 body.has-dock .topnav, body:has(.proj) .topnav { display: none; }
-@media (max-width: 900px) { .topnav__links a:not(.topnav__talk) { display: none; } }
 @media (max-width: 600px) {
   .topnav { inset: 28px 16px auto; }
   .topnav__logo { font-size: 2.4rem; }
-  .topnav__links a { font-size: 1.2rem; }
+  .topnav__links { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .topnav__links a { font-size: 1.15rem; line-height: 1.15; }
 }
 
 /* ============================================================
